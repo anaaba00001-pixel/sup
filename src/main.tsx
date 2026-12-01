@@ -6,7 +6,7 @@ import './design.css';
 import { initAnalytics } from './lib/analytics';
 
 const container = document.getElementById('root');
-if (!container) throw new Error('#root missing from index.html');
+if (!container) throw new Error('العنصر #root غير موجود في index.html');
 
 initAnalytics();
 

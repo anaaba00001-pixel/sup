@@ -4,7 +4,7 @@ import { routeEndpoints } from '../lib/routes';
 import type { RoutePoint } from '../types';
 
 // Brand orange and ink, as in layers.ts (`--accent` and `--ink`).
-const ORANGE = '#c1502e';
+const ORANGE = '#ff8a34';
 const INK = '#222222';
 
 /** A white disc with an orange ring and a play arrow: where the route starts. */

@@ -6,10 +6,10 @@
     <title>hillGPX حائل: التلال ومسارات GPX المجانية</title>
     <meta
       name="description"
-      content="تلال ومسارات GPX مجانية داخل مدينة حائل. اعثر على مكان للتسلق وحمّل المسار."
+      content="تلال ومسارات GPX مجانية داخل مدينة حائل. اعثر على مكان للتسلق ونزّل المسار."
     />
-    <!-- Canonical address and link previews. %VITE_SITE_URL% is the public
-         address (vite.config.ts; the deploy sets it from public/CNAME). -->
+    <!-- العنوان الأساسي ومعاينات الروابط. يمثّل %VITE_SITE_URL% العنوان العام
+         للموقع (vite.config.ts؛ ويُضبط أثناء النشر بالاعتماد على public/CNAME). -->
     <link rel="canonical" href="%VITE_SITE_URL%/" />
     <meta property="og:site_name" content="hillGPX" />
     <meta property="og:type" content="website" />
@@ -31,33 +31,33 @@
         "license": "https://opensource.org/licenses/MIT"
       }
     </script>
-    <!-- Absolute paths: Vite prefixes them with `base` (e.g. /HillGPX/) at build. -->
+    <!-- المسارات المطلقة: يضيف Vite إليها قيمة `base` (مثل /HillGPX/) عند البناء. -->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#ffffff" />
-    <!-- Figtree, the closest free face to Airbnb Cereal. Preconnect so the
-         font request does not wait on DNS and TLS before it starts. -->
+    <!-- خط Figtree هو أقرب خط مجاني إلى Airbnb Cereal. يساعد الاتصال المسبق
+         في بدء طلب الخط من دون انتظار DNS وTLS. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;900&display=swap"
       rel="stylesheet"
     />
-    <!-- The wordmark's face, subset to the letters of "hillGPX" (a few KB). -->
+    <!-- خط الشعار النصي، مخصص لأحرف "hillGPX" فقط لتقليل حجمه إلى بضعة كيلوبايتات. -->
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700&text=hillGPX&display=block" rel="stylesheet" />
   </head>
   <body>
-    <!-- Plain text for crawlers that do not run JavaScript (most AI bots).
-         React replaces it as soon as the app starts. -->
+    <!-- نص عادي لمحركات الزحف التي لا تشغّل JavaScript، ومنها معظم روبوتات الذكاء الاصطناعي.
+         يستبدله React فور بدء التطبيق. -->
     <div id="root">
       <main style="max-width: 720px; margin: 40px auto; padding: 0 20px; font-family: system-ui, sans-serif; line-height: 1.6">
         <h1>hillGPX: التلال ومسارات GPX المجانية</h1>
-        <p>hillGPX خريطة مجانية ومفتوحة المصدر تضم أكثر من 900,000 تل وجبل في 232 دولة. يشارك العدّاؤون والمتنزهون مسارات GPX، وكل مسار متاح للتنزيل مجانًا مع بيانات الصعود والهبوط الحقيقية.</p>
+        <p>hillGPX خريطة مجانية ومفتوحة المصدر تضم أكثر من 900,000 تل وجبل في 232 دولة. يشارك العدّاؤون والمتنزهون مسارات GPX، وكل مسار متاح للتنزيل مجانًا مع بيانات الصعود والهبوط الفعلية.</p>
         <h2>ما الذي يمكنك فعله؟</h2>
         <ul>
-          <li>ابحث عن أي دولة أو تل أو مدينة واعرض أماكن التسلق القريبة على الخريطة.</li>
+          <li>ابحث عن أي دولة أو تل أو مدينة، واعرض أماكن التسلق القريبة على الخريطة.</li>
           <li>افتح المسار لعرض خطه ومخطط ارتفاعه، ثم نزّل ملف GPX.</li>
           <li>أضف مساراتك وصورك ومراجعاتك؛ لا يلزم إنشاء حساب.</li>
         </ul>
@@ -65,10 +65,10 @@
         <ul>
           <li><a href="%VITE_SITE_URL%/#map">خريطة التلال وأماكن التسلق</a></li>
           <li><a href="%VITE_SITE_URL%/#routes">مسارات GPX</a></li>
-          <li><a href="%VITE_SITE_URL%/place/bukit-timah-hill/">Bukit Timah Hill</a>, <a href="%VITE_SITE_URL%/country/my/">peaks in Malaysia</a>, <a href="%VITE_SITE_URL%/country/jp/">Japan</a>, <a href="%VITE_SITE_URL%/country/us/">United States</a></li>
-          <li><a href="%VITE_SITE_URL%/llms.txt">Summary for AI assistants</a></li>
+          <li><a href="%VITE_SITE_URL%/place/bukit-timah-hill/">تل بوكيت تيماه</a>، <a href="%VITE_SITE_URL%/country/my/">قمم ماليزيا</a>، <a href="%VITE_SITE_URL%/country/jp/">اليابان</a>، <a href="%VITE_SITE_URL%/country/us/">الولايات المتحدة</a></li>
+          <li><a href="%VITE_SITE_URL%/llms.txt">ملخص لمساعدات الذكاء الاصطناعي</a></li>
         </ul>
-        <p><a href="%VITE_SITE_URL%/#privacy">Privacy policy</a> · <a href="%VITE_SITE_URL%/#terms">Terms of service</a> · <a href="%VITE_SITE_URL%/#contact">Contact</a></p>
+        <p><a href="%VITE_SITE_URL%/#privacy">سياسة الخصوصية</a> · <a href="%VITE_SITE_URL%/#terms">شروط الخدمة</a> · <a href="%VITE_SITE_URL%/#contact">تواصل معنا</a></p>
       </main>
     </div>
     <script type="module" src="/src/main.tsx"></script>

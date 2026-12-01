@@ -124,7 +124,7 @@ export function addAllRouteLayers(map: MlMap, data: FeatureCollection): void {
     layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'gain'] },
     paint: {
       // The brand orange, a deeper shade under the pointer, so every route reads as HillGPX's own.
-      'line-color': ['case', ['boolean', ['feature-state', 'selected'], false], '#c1502e', hot, '#a9401f', '#c1502e'],
+      'line-color': ['case', ['boolean', ['feature-state', 'selected'], false], '#ff8a34', hot, '#f06f1f', '#ff8a34'],
       'line-width': ['interpolate', ['linear'], ['zoom'], 6, ['case', hot, 3, 1.6], 12, ['case', hot, 4.5, 2.6], 16, ['case', hot, 6, 3.5]],
       'line-opacity': ['case', hot, 1, 0],
     },
@@ -260,7 +260,7 @@ export function addRouteLayers(map: MlMap): void {
     type: 'line',
     source: 'active-route',
     layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: { 'line-color': '#c1502e', 'line-width': 5 },
+    paint: { 'line-color': '#ff8a34', 'line-width': 5.5 },
   });
 
   // Small white arrows along the open route, pointing the way it runs.
@@ -285,7 +285,7 @@ export function addRouteLayers(map: MlMap): void {
     source: 'route-hover',
     paint: {
       'circle-radius': 7,
-      'circle-color': '#c1502e',
+      'circle-color': '#ff8a34',
       'circle-stroke-width': 2.5,
       'circle-stroke-color': '#ffffff',
     },

@@ -1895,6 +1895,16 @@ button {
 .map-expand-ctrl svg {
   display: block;
 }
+.maplibregl-ctrl-group.map-satellite-ctrl button {
+  padding: 0 5px;
+  background-image: none !important;
+  color: var(--ink);
+  font: 700 12px/1 var(--font-sans);
+}
+.maplibregl-ctrl-group.map-satellite-ctrl button[aria-pressed='true'] {
+  background: var(--accent) !important;
+  color: #fff;
+}
 /* The expand control stands out from the white stack: an ink button with a
    white icon (it keeps its rounded shape on hover), and while a route is open
    beside the list the icon itself breathes in and out. */

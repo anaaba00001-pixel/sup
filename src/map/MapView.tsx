@@ -43,7 +43,7 @@ import {
 import { RouteEndpointMarkers } from './endpoints';
 import { RouteMarkers, VenueMarkers } from './markers';
 import './worker';
-import { MAP_STYLE_URL } from './constants';
+import { MAP_STYLE_URL, SATELLITE_ATTRIBUTION, SATELLITE_TILES } from './constants';
 import { parseSvg, textSpan } from '../lib/dom';
 import { glyphSvg } from '../lib/venueGlyphs';
 import { frameableBounds, isFiniteBounds } from './camera';
@@ -312,6 +312,71 @@ class ExpandControl {
 }
 
 const TERRAIN_TILES = 'https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png';
+
+/** تبديل الخلفية بين خريطة الطرق وصور الأقمار الصناعية مع بقاء المسارات فوقهما. */
+class SatelliteControl {
+  private button: HTMLButtonElement | null = null;
+  private map: MlMap | null = null;
+  private on = false;
+
+  onAdd(map: MlMap): HTMLElement {
+    this.map = map;
+    const group = document.createElement('div');
+    group.className = 'maplibregl-ctrl maplibregl-ctrl-group map-satellite-ctrl';
+    this.button = document.createElement('button');
+    this.button.type = 'button';
+    this.button.className = 'maplibregl-ctrl-icon';
+    this.button.addEventListener('click', () => this.toggle());
+    this.sync();
+    group.appendChild(this.button);
+    return group;
+  }
+
+  onRemove(): void {
+    this.button?.parentElement?.remove();
+    this.button = null;
+    this.map = null;
+  }
+
+  private sync(): void {
+    if (!this.button) return;
+    const label = this.on ? 'عرض خريطة الطرق' : 'عرض صور الأقمار الصناعية';
+    this.button.textContent = this.on ? 'طرق' : 'قمر';
+    this.button.setAttribute('aria-label', label);
+    this.button.setAttribute('aria-pressed', String(this.on));
+    this.button.title = label;
+  }
+
+  private toggle(): void {
+    const map = this.map;
+    if (!map || !map.isStyleLoaded()) return;
+    if (!map.getSource('satellite-basemap')) {
+      map.addSource('satellite-basemap', {
+        type: 'raster',
+        tiles: [SATELLITE_TILES],
+        tileSize: 256,
+        maxzoom: 18,
+        attribution: SATELLITE_ATTRIBUTION,
+      });
+      const firstOverlay = map.getStyle().layers.find((layer: { id: string }) =>
+        layer.id === 'venues-hdb-dot' || layer.id === 'routes-casing' || layer.id === 'active-route-cut-line',
+      )?.id;
+      map.addLayer(
+        {
+          id: 'satellite-basemap',
+          type: 'raster',
+          source: 'satellite-basemap',
+          layout: { visibility: 'none' },
+          paint: { 'raster-opacity': 1, 'raster-fade-duration': 250 },
+        },
+        firstOverlay,
+      );
+    }
+    this.on = !this.on;
+    map.setLayoutProperty('satellite-basemap', 'visibility', this.on ? 'visible' : 'none');
+    this.sync();
+  }
+}
 
 /**
  * Flat map or mountains: hillshade shading plus real 3D relief from the same
@@ -640,6 +705,7 @@ export function MapView({
       onToggleExpandRef.current(),
     );
     map.addControl(expandControlRef.current, 'top-right');
+    map.addControl(new SatelliteControl(), 'top-right');
     map.addControl(new TerrainControl(), 'top-right');
 
     const geolocate = new GeolocateControl({
