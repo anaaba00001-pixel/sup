@@ -29,7 +29,7 @@ interface GoogleHealthImportProps {
 type Stage = 'checking' | 'disconnected' | 'loading' | 'ready' | 'error';
 
 function workoutDate(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  return new Date(iso).toLocaleDateString('ar-SA', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 /**
@@ -90,12 +90,12 @@ export function GoogleHealthImport({ elevationModel, venues, existingRoutes, onL
 
   const importWorkout = async (workout: GoogleWorkout) => {
     if (!hasLocation) {
-      setAlert({ message: 'Google did not get location access, so GPS tracks cannot be exported — unlink and relink, allowing it.' });
+      setAlert({ message: 'لم يحصل Google على إذن الموقع، لذلك لا يمكن تصدير مسارات GPS. افصل الربط ثم أعده مع السماح بالإذن.' });
       return;
     }
     setBusyId(workout.id);
     setAlert(null);
-    setStatusLine('Downloading the GPS track…');
+    setStatusLine('جارٍ تنزيل مسار GPS…');
     try {
       const tcx = await fetchWorkoutTcx(workout.id);
       const parsed = parseTcx(tcx);
@@ -121,7 +121,7 @@ export function GoogleHealthImport({ elevationModel, venues, existingRoutes, onL
         message:
           caught instanceof GpxParseError || caught instanceof ApiError
             ? caught.message
-            : `Could not import that workout: ${caught instanceof Error ? caught.message : 'something went wrong.'}`,
+            : `تعذّر استيراد النشاط: ${caught instanceof Error ? caught.message : 'حدث خطأ غير متوقع.'}`,
       });
     } finally {
       setBusyId(null);
@@ -132,40 +132,39 @@ export function GoogleHealthImport({ elevationModel, venues, existingRoutes, onL
   return (
     <div className="ghealth">
       <div className="ghealth-divider" aria-hidden="true">
-        <span>or pull it from Google Health</span>
+        <span>أو استورده من Google Health</span>
       </div>
 
       {stage === 'checking' || stage === 'loading' ? (
-        <p className="ghealth-row muted">{stage === 'checking' ? 'Checking the connection…' : 'Fetching your workouts…'}</p>
+        <p className="ghealth-row muted">{stage === 'checking' ? 'جارٍ التحقق من الاتصال…' : 'جارٍ جلب أنشطتك…'}</p>
       ) : stage === 'disconnected' ? (
         <div className="ghealth-row">
           <p>
-            Link Google Health to pull GPS workouts from Fitbit, Pixel Watch and synced watches.
+            اربط Google Health لاستيراد أنشطة GPS من Fitbit وPixel Watch والساعات المتزامنة.
             <span className="ghealth-disclosure">
-              hillGPX reads your workout list and GPS tracks to turn them into routes — nothing is stored until you
-              choose to publish.
+              يقرأ «مسارات حائل» قائمة أنشطتك ومسارات GPS لتحويلها إلى مسارات، ولا يُحفظ شيء حتى تختار النشر.
             </span>
           </p>
           <button type="button" className="btn btn-light btn-sm" onClick={() => void connect()}>
-            Connect Google Health
+            ربط Google Health
           </button>
         </div>
       ) : stage === 'error' ? (
         <div className="ghealth-row">
-          <p className="ghealth-note error">{alert && 'message' in alert ? alert.message : 'Google Health did not answer.'}</p>
+          <p className="ghealth-note error">{alert && 'message' in alert ? alert.message : 'لم يستجب Google Health.'}</p>
           <button type="button" className="btn btn-light btn-sm" onClick={() => void loadWorkouts()}>
-            Try again
+            إعادة المحاولة
           </button>
         </div>
       ) : (
         <>
           {!hasLocation && (
             <p className="ghealth-note error">
-              Location access was refused, so GPS tracks cannot be exported — unlink and relink, allowing it.
+              رُفض إذن الموقع، لذلك لا يمكن تصدير مسارات GPS. افصل الربط ثم أعده مع السماح بالإذن.
             </p>
           )}
           {workouts.length === 0 ? (
-            <p className="ghealth-row muted">No workouts found — outdoor runs, rides and hikes with GPS show up here.</p>
+            <p className="ghealth-row muted">لم نعثر على أنشطة؛ ستظهر هنا أنشطة الجري وركوب الدراجات والهايكنق المسجلة عبر GPS.</p>
           ) : (
             <ul className="ghealth-list">
               {workouts.map((workout) => (
@@ -176,7 +175,7 @@ export function GoogleHealthImport({ elevationModel, venues, existingRoutes, onL
                     <span className="muted">
                       {workoutDate(workout.startTime)}
                       {workout.distanceM ? ` · ${units.distance(workout.distanceM)}` : ''}
-                      {workout.hasGps ? '' : ' · no GPS track'}
+                      {workout.hasGps ? '' : ' · لا يتوفر مسار GPS'}
                     </span>
                   </span>
                   <button
@@ -185,7 +184,7 @@ export function GoogleHealthImport({ elevationModel, venues, existingRoutes, onL
                     disabled={!workout.hasGps || busyId !== null}
                     onClick={() => void importWorkout(workout)}
                   >
-                    {busyId === workout.id ? 'Importing…' : 'Import'}
+                    {busyId === workout.id ? 'جارٍ الاستيراد…' : 'استيراد'}
                   </button>
                 </li>
               ))}
@@ -195,11 +194,10 @@ export function GoogleHealthImport({ elevationModel, venues, existingRoutes, onL
           {alert && 'duplicate' in alert && (
             <div className="gpx-import-duplicate" role="alert">
               <p>
-                <strong>This route is already here</strong> as “{alert.duplicate.name}”. Each track is stored once so the
-                map stays clean.
+                <strong>هذا المسار موجود بالفعل</strong> باسم «{alert.duplicate.name}». يُحفظ كل مسار مرة واحدة للمحافظة على وضوح الخريطة.
               </p>
               <button type="button" className="btn btn-light" onClick={() => onShowExisting(alert.duplicate.slug)}>
-                Show it on the map
+                عرضه على الخريطة
               </button>
             </div>
           )}
@@ -215,7 +213,7 @@ export function GoogleHealthImport({ elevationModel, venues, existingRoutes, onL
                 .catch((caught) => setAlert({ message: errorText(caught) }));
             }}
           >
-            Unlink Google Health
+            إلغاء ربط Google Health
           </button>
         </>
       )}

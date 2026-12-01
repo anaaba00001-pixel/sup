@@ -109,7 +109,7 @@ export async function buildLoadedRoute(
       points = elevationModel.resampleElevation(points);
       elevationSource = 'dem';
     } else {
-      onStatus?.('No elevation in this track — measuring it from terrain data…');
+      onStatus?.('لا يحتوي المسار على بيانات ارتفاع؛ جارٍ قياسها من بيانات التضاريس…');
       const filled = await terrainElevations(points);
       if (filled) {
         points = filled;

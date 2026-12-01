@@ -1254,7 +1254,7 @@ function MapApp() {
         )}
 
         {gpxOpen && (
-          <Modal title="Upload GPX" onClose={() => setGpxOpen(false)}>
+          <Modal title="رفع ملف GPX" onClose={() => setGpxOpen(false)}>
             <GpxDropzone
               elevationModel={elevationModel}
               venues={allVenues}

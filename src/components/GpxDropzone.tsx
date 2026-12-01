@@ -38,10 +38,10 @@ export function GpxDropzone({ elevationModel, venues, existingRoutes, onLoaded, 
   const handleFile = useCallback(
     async (file: File) => {
       if (file.size > MAX_FILE_BYTES) {
-        setStage({ kind: 'error', message: `That file is ${Math.round(file.size / 1e6)} MB; the limit is ${MAX_FILE_BYTES / 1e6} MB. Export it without heart-rate and power data and try again.` });
+        setStage({ kind: 'error', message: `حجم الملف ${Math.round(file.size / 1e6)} م.ب، والحد الأقصى ${MAX_FILE_BYTES / 1e6} م.ب. صدّره دون بيانات نبض القلب والطاقة ثم حاول مجددًا.` });
         return;
       }
-      setStage({ kind: 'working', message: file.size > 5e6 ? `Reading a ${Math.round(file.size / 1e6)} MB GPX — long routes take a few seconds…` : 'Reading your GPX…' });
+      setStage({ kind: 'working', message: file.size > 5e6 ? `جارٍ قراءة ملف GPX بحجم ${Math.round(file.size / 1e6)} م.ب؛ قد تستغرق المسارات الطويلة بضع ثوانٍ…` : 'جارٍ قراءة ملف GPX…' });
       try {
         const originalGpx = await file.text();
         const result = await buildLoadedRoute(parseGpx(originalGpx), originalGpx, file.name.replace(/\.gpx$/i, ''), {
@@ -59,7 +59,7 @@ export function GpxDropzone({ elevationModel, venues, existingRoutes, onLoaded, 
       } catch (caught) {
         setStage({
           kind: 'error',
-          message: caught instanceof GpxParseError ? caught.message : `Could not read that file: ${(caught as Error).message}`,
+          message: caught instanceof GpxParseError ? caught.message : `تعذّرت قراءة الملف: ${(caught as Error).message}`,
         });
       }
     },
@@ -87,7 +87,7 @@ export function GpxDropzone({ elevationModel, venues, existingRoutes, onLoaded, 
         role="button"
         tabIndex={0}
         onKeyDown={(event) => (event.key === 'Enter' || event.key === ' ') && pick()}
-        aria-label="Choose a GPX file"
+        aria-label="اختيار ملف GPX"
       >
         <span className="gpx-drop-icon" aria-hidden="true">
           <UploadIcon size={26} />
@@ -96,8 +96,8 @@ export function GpxDropzone({ elevationModel, venues, existingRoutes, onLoaded, 
           <strong>{stage.message}</strong>
         ) : (
           <>
-            <strong>Drop a GPX file here</strong>
-            <span className="gpx-drop-sub">or <u>browse your files</u></span>
+            <strong>أسقط ملف GPX هنا</strong>
+            <span className="gpx-drop-sub">أو <u>تصفّح ملفاتك</u></span>
           </>
         )}
         <input
@@ -117,11 +117,10 @@ export function GpxDropzone({ elevationModel, venues, existingRoutes, onLoaded, 
       {stage.kind === 'duplicate' && (
         <div className="gpx-import-duplicate" role="alert">
           <p>
-            <strong>This route is already here</strong> as “{stage.route.name}”. Each track is stored once so the map stays
-            clean.
+            <strong>هذا المسار موجود بالفعل</strong> باسم «{stage.route.name}». يُحفظ كل مسار مرة واحدة للمحافظة على وضوح الخريطة.
           </p>
           <button type="button" className="btn btn-light" onClick={() => onShowExisting(stage.route.slug)}>
-            Show it on the map
+            عرضه على الخريطة
           </button>
         </div>
       )}
@@ -135,9 +134,9 @@ export function GpxDropzone({ elevationModel, venues, existingRoutes, onLoaded, 
       />
 
       <ul className="gpx-import-notes">
-        <li>Works with exports from Strava, Garmin, Coros, Suunto, Komoot and most watches.</li>
-        <li>You review the route on the map before anything is published.</li>
-        <li>Published routes are free for everyone under CC BY 4.0, credited to you.</li>
+        <li>يدعم الملفات المصدّرة من Strava وGarmin وCoros وSuunto وKomoot ومعظم الساعات.</li>
+        <li>تراجع المسار على الخريطة قبل نشر أي شيء.</li>
+        <li>تتاح المسارات المنشورة للجميع بموجب CC BY 4.0 مع نسبها إليك.</li>
       </ul>
     </div>
   );
