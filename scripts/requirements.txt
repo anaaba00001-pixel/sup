@@ -1,0 +1,31 @@
+# build_data.py needs nothing beyond the standard library — that is deliberate,
+# so anyone can rebuild the app's datasets without a Python environment fight.
+
+# fetch_dem.py and fetch_photos.py — decode terrain tiles and resize photos
+Pillow>=10.0.0
+
+# ingest_hdb.py — regenerate the HDB block list (roughly annual)
+requests>=2.31.0
+
+# ingest_hdb.py and fetch_photos.py — read credentials from .env.local
+python-dotenv>=1.0.0
+
+# scrape_routes_playwright.py — dynamic browser scraping and GPX generation
+playwright>=1.40.0
+gpxpy>=1.6.0
+
+# api_route_import.py — backend API route importer
+httpx>=0.27.0
+tenacity>=8.0.0
+
+# scrape_trail_photos.py — trail page photo extraction
+beautifulsoup4>=4.12.0
+
+# fetch_open_photos.py — open-license mountain/trail photos from Wikimedia Commons / Flickr
+aiohttp>=3.9.0
+aiofiles>=24.0.0
+certifi>=2024.0.0
+
+# migrate_from_mongo.py — one-time rescue of contributions from the retired
+# self-hosted backend back into Supabase
+pymongo>=4.8.0

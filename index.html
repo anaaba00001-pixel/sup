@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>hillGPX: التلال ومسارات GPX المجانية</title>
+    <meta
+      name="description"
+      content="تلال وجبال ومسارات GPX مجانية حول العالم. اعثر على مكان للتسلق وحمّل المسار."
+    />
+    <!-- Canonical address and link previews. %VITE_SITE_URL% is the public
+         address (vite.config.ts; the deploy sets it from public/CNAME). -->
+    <link rel="canonical" href="%VITE_SITE_URL%/" />
+    <meta property="og:site_name" content="hillGPX" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="%VITE_SITE_URL%/" />
+    <meta property="og:title" content="hillGPX" />
+    <meta property="og:description" content="كل تل يستحق التسلق، مع مسارات GPX مجانية." />
+    <meta property="og:image" content="%VITE_SITE_URL%/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "hillGPX",
+        "url": "%VITE_SITE_URL%/",
+        "description": "خريطة مجانية ومفتوحة المصدر للتلال والجبال ومسارات GPX المجتمعية، مع بيانات ارتفاع دقيقة.",
+        "isAccessibleForFree": true,
+        "license": "https://opensource.org/licenses/MIT"
+      }
+    </script>
+    <!-- Absolute paths: Vite prefixes them with `base` (e.g. /HillGPX/) at build. -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#ffffff" />
+    <!-- Figtree, the closest free face to Airbnb Cereal. Preconnect so the
+         font request does not wait on DNS and TLS before it starts. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <!-- The wordmark's face, subset to the letters of "hillGPX" (a few KB). -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700&text=hillGPX&display=block" rel="stylesheet" />
+  </head>
+  <body>
+    <!-- Plain text for crawlers that do not run JavaScript (most AI bots).
+         React replaces it as soon as the app starts. -->
+    <div id="root">
+      <main style="max-width: 720px; margin: 40px auto; padding: 0 20px; font-family: system-ui, sans-serif; line-height: 1.6">
+        <h1>hillGPX: التلال ومسارات GPX المجانية</h1>
+        <p>hillGPX خريطة مجانية ومفتوحة المصدر تضم أكثر من 900,000 تل وجبل في 232 دولة. يشارك العدّاؤون والمتنزهون مسارات GPX، وكل مسار متاح للتنزيل مجانًا مع بيانات الصعود والهبوط الحقيقية.</p>
+        <h2>ما الذي يمكنك فعله؟</h2>
+        <ul>
+          <li>ابحث عن أي دولة أو تل أو مدينة واعرض أماكن التسلق القريبة على الخريطة.</li>
+          <li>افتح المسار لعرض خطه ومخطط ارتفاعه، ثم نزّل ملف GPX.</li>
+          <li>أضف مساراتك وصورك ومراجعاتك؛ لا يلزم إنشاء حساب.</li>
+        </ul>
+        <h2>ابدأ من هنا</h2>
+        <ul>
+          <li><a href="%VITE_SITE_URL%/#map">خريطة التلال وأماكن التسلق</a></li>
+          <li><a href="%VITE_SITE_URL%/#routes">مسارات GPX</a></li>
+          <li><a href="%VITE_SITE_URL%/place/bukit-timah-hill/">Bukit Timah Hill</a>, <a href="%VITE_SITE_URL%/country/my/">peaks in Malaysia</a>, <a href="%VITE_SITE_URL%/country/jp/">Japan</a>, <a href="%VITE_SITE_URL%/country/us/">United States</a></li>
+          <li><a href="%VITE_SITE_URL%/llms.txt">Summary for AI assistants</a></li>
+        </ul>
+        <p><a href="%VITE_SITE_URL%/#privacy">Privacy policy</a> · <a href="%VITE_SITE_URL%/#terms">Terms of service</a> · <a href="%VITE_SITE_URL%/#contact">Contact</a></p>
+      </main>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
