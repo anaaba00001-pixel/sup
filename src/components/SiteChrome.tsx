@@ -2,7 +2,6 @@ import { useState, type ReactNode } from 'react';
 import { openImportHere, requestAddPlace } from '../lib/contribute';
 import { AccountMenu } from './AccountMenu';
 import { CoverageModal, useCoverage } from './Coverage';
-import { Mark } from './icons';
 import { OpenSourceInline } from './OpenSourceNotice';
 
 /**
@@ -12,9 +11,9 @@ import { OpenSourceInline } from './OpenSourceNotice';
  */
 export function Wordmark({ size = 28, href = '#' }: { size?: number; href?: string }) {
   return (
-    <a className="wordmark" href={href} aria-label="الصفحة الرئيسية لـ hillGPX">
-      <Mark size={size} />
-      <span className="wordmark-text">hillGPX</span>
+    <a className="wordmark" href={href} aria-label="الصفحة الرئيسية لمسارات حائل">
+      <img className="wordmark-logo" src={`${import.meta.env.BASE_URL}brand/hail-trails-logo.png`} alt="" style={{ width: size + 14, height: size + 14 }} />
+      <span className="wordmark-text">مسارات حائل</span>
     </a>
   );
 }

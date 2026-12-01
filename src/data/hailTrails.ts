@@ -12,9 +12,9 @@ export interface HailTrail {
 }
 
 export const HAIL_TRAILS: readonly HailTrail[] = [
-  { slug: 'uqda', name: 'مسار عقدة', area: 'عقدة، حائل', distanceKm: 5, difficulty: 'قيد التحقق', startPoint: 'عقدة — تُحدّد النقطة الدقيقة بعد استيراد ملف GPX', elevationGainM: null, image: `${import.meta.env.BASE_URL}trail-art/uqda.svg`, sourceUrl: 'https://spa.gov.sa/ar/w2736417' },
-  { slug: 'abu-alhol', name: 'مسار أبو الهول', area: 'منطقة حائل', distanceKm: 5, difficulty: 'قيد التحقق', startPoint: 'تُحدّد نقطة البداية بعد استيراد ملف GPX الموثّق', elevationGainM: null, image: `${import.meta.env.BASE_URL}trail-art/abu-alhol.svg`, sourceUrl: 'https://spa.gov.sa/ar/w2736417' },
-  { slug: 'tawaran', name: 'مسار توارن', area: 'توارن، حائل', distanceKm: 6, difficulty: 'قيد التحقق', startPoint: 'توارن — تُحدّد النقطة الدقيقة بعد استيراد ملف GPX', elevationGainM: null, image: `${import.meta.env.BASE_URL}trail-art/tawaran.svg`, sourceUrl: 'https://spa.gov.sa/ar/w2736417' },
+  { slug: 'uqda', name: 'مسار عقدة', area: 'عقدة، حائل', distanceKm: 5, difficulty: 'قيد التحقق', startPoint: 'عقدة — تُحدّد النقطة الدقيقة بعد استيراد ملف GPX', elevationGainM: null, image: `${import.meta.env.BASE_URL}brand/missing-place.png`, sourceUrl: 'https://spa.gov.sa/ar/w2736417' },
+  { slug: 'abu-alhol', name: 'مسار أبو الهول', area: 'منطقة حائل', distanceKm: 5, difficulty: 'قيد التحقق', startPoint: 'تُحدّد نقطة البداية بعد استيراد ملف GPX الموثّق', elevationGainM: null, image: `${import.meta.env.BASE_URL}brand/missing-place.png`, sourceUrl: 'https://spa.gov.sa/ar/w2736417' },
+  { slug: 'tawaran', name: 'مسار توارن', area: 'توارن، حائل', distanceKm: 6, difficulty: 'قيد التحقق', startPoint: 'توارن — تُحدّد النقطة الدقيقة بعد استيراد ملف GPX', elevationGainM: null, image: `${import.meta.env.BASE_URL}brand/missing-place.png`, sourceUrl: 'https://spa.gov.sa/ar/w2736417' },
 ];
 
 export function hailTrailFromHash(hash: string): HailTrail | null {

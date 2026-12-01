@@ -8,10 +8,10 @@
  */
 
 :root {
-  --ink-2: #484848;
-  --muted: #6a6a6a;
-  --hairline: #ebebeb;
-  --accent-grad: linear-gradient(90deg, #d9633d 0%, #c1502e 55%, #a9401f 100%);
+  --ink-2: #005461;
+  --muted: #53747a;
+  --hairline: #d7e3e4;
+  --accent-grad: linear-gradient(90deg, #00b7b5 0%, #018790 55%, #005461 100%);
   --shadow-pill: 0 1px 2px rgb(0 0 0 / 8%), 0 4px 12px rgb(0 0 0 / 5%);
   --shadow-pill-hover: 0 2px 4px rgb(0 0 0 / 18%);
   --shadow-float: 0 6px 20px rgb(0 0 0 / 20%);
@@ -3063,6 +3063,12 @@
   text-decoration: none;
   white-space: nowrap;
 }
+.wordmark-logo {
+  display: block;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
 .wordmark-text {
   font-family: 'Nunito', var(--font-sans);
   font-size: 23px;
@@ -3073,7 +3079,7 @@
   transform: translateY(1px);
 }
 .wordmark:hover .wordmark-text {
-  color: #a9401f;
+  color: #00b7b5;
 }
 .site-header-cta {
   display: inline-flex;
@@ -7560,18 +7566,18 @@
    avatar menu and their dialogs; type, spacing and the Figtree face are the
    site's own. */
 :root {
-  --ac-brand: #b5553a;
-  --ac-brand-ink: #9a4530;
-  --ac-brand-tint: #f7e6de;
-  --ac-ink: #1f1a17;
-  --ac-ink-2: #5b524c;
-  --ac-ink-3: #6b615a;
-  --ac-page: #f5efe8;
+  --ac-brand: #018790;
+  --ac-brand-ink: #005461;
+  --ac-brand-tint: #dff5f4;
+  --ac-ink: #005461;
+  --ac-ink-2: #416e75;
+  --ac-ink-3: #5c7f84;
+  --ac-page: #f4f4f4;
   --ac-surface: #ffffff;
-  --ac-row: #f8f3ed;
-  --ac-row-hover: #f1e8de;
-  --ac-soft: #f1e8de;
-  --ac-line: #ede5dc;
+  --ac-row: #edf7f7;
+  --ac-row-hover: #dff5f4;
+  --ac-soft: #dff5f4;
+  --ac-line: #d7e3e4;
   --ac-danger: #a3242f;
   --ac-danger-bg: #fbeaea;
   --ac-success: #2f6b47;

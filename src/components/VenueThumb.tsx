@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { TypeGlyph } from './TypeGlyph';
 import { FadeImage } from './FadeImage';
 import type { Venue, VenuePhoto } from '../types';
 import { photoSrc, venuePhotos } from '../lib/venues';
@@ -47,12 +46,7 @@ export function VenueThumb({ venue, rounded = true, index = 0 }: { venue: Venue;
     );
   }
 
-  return (
-    <span className={`card-thumb placeholder${rounded ? '' : ' square'}`} role="img" aria-label={`No photo of ${venue.name} yet — add one`}>
-      <PlaceArt venue={venue} />
-      <span className="place-art-cta">Add photo</span>
-    </span>
-  );
+  return <span className={`card-thumb placeholder${rounded ? '' : ' square'}`} role="img" aria-label={`لا تتوفر صورة لـ ${venue.name}`}><img src={`${import.meta.env.BASE_URL}brand/missing-place.png`} alt="" loading="lazy" decoding="async" /></span>;
 }
 
 const MAX_DOTS = 5;
@@ -90,28 +84,7 @@ export function CardPhotoNav({ count, index, onIndex, name }: { count: number; i
  * type icon for blocks and stairs.
  */
 export function PlaceArt({ venue }: { venue: Venue }) {
-  const height = venue.summitM ?? venue.gainM ?? 0;
-  const seed = [...venue.slug].reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) >>> 0, 7);
-  const hue = Math.max(0, 210 - Math.min(height, 6000) / 30);
-  const built = venue.type === 'hdb_block' || venue.type === 'stairs' || venue.type === 'carpark';
-  const n = (i: number, span: number) => ((seed >> (i * 3)) % span);
-  const far = `M0 100 L0 ${66 - n(0, 10)} L22 ${46 + n(1, 10)} L38 ${58 - n(2, 10)} L55 ${26 + n(3, 12)} L72 ${50 + n(4, 10)} L86 ${38 + n(5, 10)} L100 ${56 - n(6, 10)} L100 100 Z`;
-  // Built climbs get a plain tile with their type icon; a drawn skyline read as decoration.
-  if (built) {
-    return (
-      <span className="place-art plain" aria-hidden="true">
-        <TypeGlyph type={venue.type} size={28} />
-      </span>
-    );
-  }
-  return (
-    <span className="place-art" style={{ '--hue': hue } as React.CSSProperties} aria-hidden="true">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-        <path d={far} />
-        <path className="near" d="M0 100 L0 82 L18 74 L34 84 L52 70 L68 80 L84 72 L100 80 L100 100 Z" />
-      </svg>
-    </span>
-  );
+  return <span className="place-art" role="img" aria-label={`لا تتوفر صورة لـ ${venue.name}`} style={{ backgroundImage: `url(${import.meta.env.BASE_URL}brand/missing-place.png)`, backgroundSize: 'cover', backgroundPosition: 'center' }} />;
 }
 
 /** Attribution line required wherever a published photo is shown. */
