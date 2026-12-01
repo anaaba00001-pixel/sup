@@ -17,6 +17,7 @@ import { TrailHero } from './TrailHero';
 import { RouteBookmarkButton } from './RouteBookmarkButton';
 import { useUnits } from './UnitsContext';
 import { HAIL_BOUNDS } from '../lib/cityScope';
+import { HAIL_TRAILS } from '../data/hailTrails';
 
 type Mode = 'climbs' | 'routes';
 
@@ -82,6 +83,24 @@ export function Landing() {
       <TrailHero />
 
       <main className="home-shell home-main">
+        <section aria-labelledby="hail-featured-title">
+          <div className="hail-catalog-heading">
+            <p className="hail-eyebrow">مسارات موثقة في منطقة حائل</p>
+            <h2 id="hail-featured-title">ابدأ رحلتك من حائل</h2>
+          </div>
+          <div className="hail-trail-grid">
+            {HAIL_TRAILS.map((trail) => (
+              <article className="hail-trail-card" key={trail.slug}>
+                <a href={`#trail/${trail.slug}`}><img src={trail.image} alt={`مشهد توضيحي لـ ${trail.name}`} /></a>
+                <div className="hail-trail-card-body">
+                  <p className="hail-eyebrow">{trail.area}</p><h2><a href={`#trail/${trail.slug}`}>{trail.name}</a></h2>
+                  <dl className="hail-trail-facts"><div><dt>المسافة</dt><dd>{trail.distanceKm.toLocaleString('ar-SA')} كم</dd></div><div><dt>الصعوبة</dt><dd>{trail.difficulty}</dd></div></dl>
+                  <a className="hail-card-link" href={`#trail/${trail.slug}`}>عرض التفاصيل</a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
         {loadError && (
           <section className="home-load-error" role="alert">
             <h2>تعذّر تحميل الأماكن والمسارات</h2>
@@ -89,7 +108,7 @@ export function Landing() {
             <button type="button" className="btn btn-light" onClick={() => window.location.reload()}>إعادة المحاولة</button>
           </section>
         )}
-        {!loadError && (
+        {false && !loadError && (
           <>
             <Row title="مسارات تستحق التجربة" link={ROUTES_LINK} loading={!routes}>
               {routes?.map((route, i) => <RouteTile key={route.slug} route={route} index={i} />)}

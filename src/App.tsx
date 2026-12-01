@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Component, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import { Landing } from './components/Landing';
 import { ResultsList } from './components/ResultsList';
 import { GpxDropzone, type LoadedGpx } from './components/GpxDropzone';
@@ -63,6 +63,7 @@ import { countryArea, detectCountry } from './lib/country';
 import { formatRadius } from './lib/units';
 import { isWorldPeakSlug, peaksInView, worldPeakBySlug } from './lib/worldPeaks';
 import { routeInHail, venueInHail } from './lib/cityScope';
+import { HailTrails } from './components/HailTrails';
 
 /** One shared empty list, so "no dataset yet" is a stable reference to memo on. */
 const NO_VENUES: Venue[] = [];
@@ -73,12 +74,24 @@ const NO_PHOTOS: RoutePhoto[] = [];
 // fetched once someone actually opens it.
 const MapView = lazy(() => import('./map/MapView').then((m) => ({ default: m.MapView })));
 
-type View = 'landing' | 'map' | 'training' | 'account' | 'settings' | InfoPageId;
+class MapFailureBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(_error: Error, _info: ErrorInfo) { /* The list remains usable. */ }
+  render() {
+    return this.state.failed
+      ? <div className="map-error small" role="alert">تعذّر عرض الخريطة. يمكنك متابعة تصفّح المسارات.</div>
+      : this.props.children;
+  }
+}
+
+type View = 'landing' | 'trails' | 'map' | 'training' | 'account' | 'settings' | InfoPageId;
 
 const INFO_PAGES: ReadonlySet<string> = new Set<InfoPageId>(['privacy', 'terms', 'community', 'data', 'contact']);
 
 function viewFromHash(): View {
   const hash = window.location.hash;
+  if (hash === '#trails' || hash.startsWith('#trail/')) return 'trails';
   if (hash === '#map' || hash === '#routes' || hash === '#import' || hash.startsWith('#map/') || hash.startsWith('#venue/') || hash.startsWith('#route/')) return 'map';
   if (hash === '#training') return 'training';
   const account = parseAccountHash(hash);
@@ -126,6 +139,8 @@ export default function App() {
     <UnitsProvider>
       {view === 'landing' ? (
         <Landing />
+      ) : view === 'trails' ? (
+        <HailTrails />
       ) : view === 'training' ? (
         <TrainingPanel />
       ) : view === 'account' ? (
@@ -1105,7 +1120,7 @@ function MapApp() {
           </div>
         ) : (
           <div className="map-wrap">
-            <Suspense fallback={<div className="map-skeleton"><div className="map-skeleton-pulse" /></div>}>
+            <MapFailureBoundary><Suspense fallback={<div className="map-skeleton"><div className="map-skeleton-pulse" /></div>}>
               {mapNeeded && <MapView
                 allRoutes={mode === 'routes' ? planner.listedRoutes : allRoutes}
                 mode={mode}
@@ -1165,11 +1180,11 @@ function MapApp() {
                   if (userInitiated) selectVenue(null);
                 }}
               />}
-            </Suspense>
+            </Suspense></MapFailureBoundary>
 
             {!routeOpen && <OpenSourceBadge placement="on-map" />}
 
-            {mapError && <div className="map-error small">The map failed to load: {mapError}</div>}
+            {mapError && <div className="map-error small" role="alert">تعذّر عرض الخريطة. يمكنك متابعة تصفّح المسارات.</div>}
 
             {locateHint && (
               <LocateNote

@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { openImportHere, requestAddPlace } from '../lib/contribute';
 import { AccountMenu } from './AccountMenu';
-import { HeaderControls } from './HeaderControls';
 import { CoverageModal, useCoverage } from './Coverage';
 import { Mark } from './icons';
 import { OpenSourceInline } from './OpenSourceNotice';
@@ -40,7 +39,6 @@ export function SiteHeader({ center, sticky = false }: { center?: ReactNode; sti
             </svg>
             <span className="site-header-cta-label" aria-hidden="true">رفع GPX</span>
           </a>
-          <HeaderControls />
           <AccountMenu />
         </div>
       </div>
@@ -68,7 +66,6 @@ export function SiteFooter({ openSourcePill = false }: { openSourcePill?: boolea
           </div>
           <div>
             <h3>ساهم</h3>
-            <a href="#import" onClick={openImportHere}>رفع ملف GPX</a>
             <button type="button" className="site-footer-link" onClick={requestAddPlace}>
               إضافة مكان غير موجود
             </button>

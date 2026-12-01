@@ -68,7 +68,7 @@ function ResultCard({
       <button
         type="button"
         className={`result-favorite${isFavorite ? ' on' : ''}`}
-        aria-label={isFavorite ? 'Remove favourite' : 'Add to favourites'}
+        aria-label={isFavorite ? 'إزالة من المحفوظات' : 'إضافة إلى المحفوظات'}
         onClick={() => onToggleFavorite(venue.slug)}
       >
         <HeartIcon size={24} filled={isFavorite} />
@@ -81,8 +81,8 @@ function ResultCard({
         </span>
         <span className="result-card-meta">
           {venueKindLabel(venue)}
-          {region && region !== 'Singapore' ? ` in ${region}` : ''}
-          {venue.storeys != null && ` · ${venue.storeys} floors`}
+          {region ? ` في ${region}` : ''}
+          {venue.storeys != null && ` · ${venue.storeys} طابق`}
         </span>
         <span className="result-card-gain">
           {height ? (
@@ -91,9 +91,9 @@ function ResultCard({
               {HEIGHT_LABEL[height.kind]}
             </>
           ) : (
-            'Height not recorded'
+            'الارتفاع غير مسجل'
           )}
-          {routeCount > 0 && ` · ${routeCount} route${routeCount === 1 ? '' : 's'}`}
+          {routeCount > 0 && ` · ${routeCount.toLocaleString('ar-SA')} مسار`}
         </span>
       </a>
       <CardPhotoNav count={photoCount} index={photoIndex} onIndex={setPhotoIndex} name={venue.name} />
@@ -151,13 +151,13 @@ function Pagination({
   if (total <= 1) return null;
   const items = pageRange(total, current);
   return (
-    <nav className="pagination" aria-label="Result pages">
+    <nav className="pagination" aria-label="صفحات النتائج">
       <button
         type="button"
         className="page-btn"
         onClick={() => onPage(current - 1)}
         disabled={current === 1}
-        aria-label="Previous page"
+        aria-label="الصفحة السابقة"
       >
         {'‹'}
       </button>
@@ -172,7 +172,7 @@ function Pagination({
             type="button"
             className={`page-btn${item === current ? ' active' : ''}`}
             onClick={() => onPage(item)}
-            aria-label={`Page ${item}`}
+            aria-label={`صفحة ${item.toLocaleString('ar-SA')}`}
             aria-current={item === current ? 'page' : undefined}
           >
             {item}
@@ -184,7 +184,7 @@ function Pagination({
         className="page-btn"
         onClick={() => onPage(current + 1)}
         disabled={current === total}
-        aria-label="Next page"
+        aria-label="الصفحة التالية"
       >
         {'›'}
       </button>
@@ -244,10 +244,10 @@ function ResultsListInner({
 
   const total = inView.length;
   const heading = showingNearby
-    ? 'Nothing mapped here yet — closest places'
+    ? 'لا توجد أماكن مسجلة هنا بعد — هذه الأقرب'
     : total >= 1000
-      ? 'Over 1,000 places'
-      : `${total.toLocaleString()} place${total === 1 ? '' : 's'}`;
+      ? 'أكثر من ١٬٠٠٠ مكان'
+      : `${total.toLocaleString('ar-SA')} مكان`;
   const totalPages = Math.ceil(total / PAGE_SIZE);
   const currentPage = Math.max(0, Math.min(page, totalPages - 1));
   const rows = useMemo(
@@ -312,10 +312,10 @@ function ResultsListInner({
           <h2>{heading}</h2>
           {showingNearby && (
             <p className="results-sub">
-              The nearest is about {nearestKm.toLocaleString()} km away.{' '}
+              أقرب مكان يبعد نحو {nearestKm.toLocaleString('ar-SA')} كم.{' '}
               {onShowPlaces && (
                 <button type="button" className="linkish" onClick={() => onShowPlaces(nearby)}>
-                  Show them on the map
+                  عرضها على الخريطة
                 </button>
               )}
             </p>
@@ -328,8 +328,8 @@ function ResultsListInner({
           <div className="empty-state-icon">
             <SearchIcon size={28} />
           </div>
-          <h3>No venues match</h3>
-          <p>Try widening the map area, clearing filters, or searching for a town or street name.</p>
+          <h3>لا توجد نتائج مطابقة</h3>
+          <p>وسّع نطاق الخريطة أو امسح الفلاتر أو ابحث باسم موقع داخل حائل.</p>
         </div>
       ) : (
         <ul className="results-grid" aria-busy={loading}>

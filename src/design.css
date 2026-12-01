@@ -9330,3 +9330,27 @@ html:has(.ac) {
   cursor: pointer;
   box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
 }
+/* Hail's map-independent trail catalogue. */
+.hail-catalog-main { padding-block: 48px 72px; min-height: 70vh; }
+.hail-catalog-heading { max-width: 760px; margin: 0 auto 32px; text-align: center; }
+.hail-catalog-heading h1, .hail-trail-detail h1 { margin: 8px 0 12px; font-size: clamp(2rem, 5vw, 3.4rem); }
+.hail-eyebrow { margin: 0; color: var(--muted, #69736d); font-weight: 700; }
+.hail-catalog-actions, .hail-detail-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; justify-content: center; }
+.hail-trail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.hail-trail-card { overflow: hidden; border: 1px solid rgba(20,45,35,.13); border-radius: 20px; background: #fff; box-shadow: 0 12px 34px rgba(30,45,37,.08); }
+.hail-trail-card img { display: block; width: 100%; aspect-ratio: 5 / 3; object-fit: cover; }
+.hail-trail-card-body { padding: 20px; }
+.hail-trail-card h2 { margin: 6px 0 16px; font-size: 1.45rem; }
+.hail-trail-card h2 a, .hail-card-link, .hail-back { color: inherit; }
+.hail-trail-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 18px; }
+.hail-trail-facts div, .hail-detail-list div { padding: 12px; border-radius: 12px; background: #f3f5f1; }
+.hail-trail-facts dt, .hail-detail-list dt { font-size: .8rem; color: #68736b; }
+.hail-trail-facts dd, .hail-detail-list dd { margin: 4px 0 0; font-weight: 800; }
+.hail-card-link { font-weight: 800; }
+.hail-verification-note { max-width: 760px; margin: 28px auto 0; color: #68736b; text-align: center; }
+.hail-trail-detail { max-width: 900px; margin: auto; }
+.hail-trail-detail > img { width: 100%; max-height: 460px; object-fit: cover; border-radius: 24px; margin: 20px 0; }
+.hail-detail-body { max-width: 720px; margin: auto; }
+.hail-detail-list { display: grid; gap: 10px; margin: 20px 0; }
+.hail-gpx-pending { align-self: center; padding: 10px 14px; color: #68736b; }
+@media (max-width: 760px) { .hail-trail-grid { grid-template-columns: 1fr; } .hail-catalog-main { padding-block-start: 28px; } }

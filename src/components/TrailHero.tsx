@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { prefersReducedMotion } from '../lib/dom';
-import { openImportHere } from '../lib/contribute';
-import { openMapWith } from '../lib/mapIntent';
-import { LocateIcon, SearchIcon, UploadIcon } from './icons';
-import { focusSiteSearch } from './SearchBar';
+import { MapIcon, SearchIcon } from './icons';
 
 /**
  * Where each step sits on the drawn trail, in the SVG's 1000 × 140 box: x as
@@ -11,9 +8,9 @@ import { focusSiteSearch } from './SearchBar';
  * y in pixels, read off the path below at that x.
  */
 const STEPS = [
-  { x: 16.7, y: 72, title: 'ابحث عن مكان', text: 'مدينة أو دولة أو قمة، أو استخدم موقعك.' },
+  { x: 83.3, y: 60, title: 'ابحث عن مكان', text: 'اختر مسارًا موثقًا داخل منطقة حائل.' },
   { x: 50, y: 40, title: 'تحقق من المسار', text: 'المسافة ومقدار الصعود ومخطط الارتفاع الكامل قبل الانطلاق.' },
-  { x: 83.3, y: 60, title: 'احصل على GPX', text: 'نزّله إلى ساعتك أو شارك مسارًا قطعته.' },
+  { x: 16.7, y: 72, title: 'نزّل ملف GPX', text: 'نزّله إلى ساعتك عندما يكون الملف الموثق متوفرًا.' },
 ];
 
 /** A ridge from the start (left, low) through the three steps to the summit flag (right, high). */
@@ -101,11 +98,6 @@ function useParallax() {
  * suggestions open. The focus happens in this same click, so phones open the
  * keyboard; the scroll is instant under reduced motion.
  */
-function searchByRegion() {
-  window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-  focusSiteSearch();
-}
-
 /**
  * The landing page's hero, shown on every visit: one line of promise, what
  * the site is, three ways in (near me, search, upload), and how it works as three steps on a trail
@@ -126,17 +118,13 @@ export function TrailHero() {
           اكتشف تلال ومسارات مدينة حائل، مع ملفات GPX مجانية وبيانات ارتفاع دقيقة.
         </p>
         <div className="trail-hero-actions">
-          <button type="button" className="btn btn-dark" onClick={() => openMapWith({ kind: 'near-me' })}>
-            <LocateIcon size={16} />
-            مسارات حائل
-          </button>
-          <button type="button" className="btn btn-light" onClick={searchByRegion}>
+          <a className="btn btn-dark" href="#trails">
             <SearchIcon size={16} />
-            ابحث داخل حائل
-          </button>
-          <a className="btn btn-light" href="#import" onClick={openImportHere}>
-            <UploadIcon size={16} />
-            رفع ملف GPX
+            استكشف المسارات
+          </a>
+          <a className="btn btn-light" href="#map">
+            <MapIcon size={16} />
+            عرض الخريطة
           </a>
         </div>
 
@@ -154,7 +142,7 @@ export function TrailHero() {
           <ol className="trail-steps" aria-label="كيف يعمل الموقع">
             {STEPS.map((step, i) => (
               <li key={step.title} style={{ '--x': step.x, '--y': step.y, '--i': i } as React.CSSProperties}>
-                <span className="trail-dot" aria-hidden="true">{i + 1}</span>
+                <span className="trail-dot" aria-hidden="true">{(i + 1).toLocaleString('ar-SA')}</span>
                 <strong>{step.title}</strong>
                 <span>{step.text}</span>
               </li>
