@@ -1,13 +1,27 @@
-import { HAIL_TRAILS, hailTrailFromHash } from '../data/hailTrails';
+import { useEffect, useMemo, useState } from 'react';
+import { HAIL_TRAILS, loadHailTrails, type HailTrail } from '../data/hailTrails';
 import { SiteFooter, SiteHeader } from './SiteChrome';
 import { openMapWith } from '../lib/mapIntent';
 
 function TrailFacts({ distanceKm, difficulty }: { distanceKm: number; difficulty: string }) {
-  return <dl className="hail-trail-facts"><div><dt>المسافة</dt><dd>{distanceKm.toLocaleString('ar-SA')} كم</dd></div><div><dt>الصعوبة</dt><dd>{difficulty}</dd></div></dl>;
+  return <dl className="hail-trail-facts"><div><dt>المسافة</dt><dd>{distanceKm > 0 ? `${distanceKm.toLocaleString('ar-SA')} كم` : 'قيد التحقق'}</dd></div><div><dt>الصعوبة</dt><dd>{difficulty}</dd></div></dl>;
 }
 
 export function HailTrails() {
-  const selected = hailTrailFromHash(window.location.hash);
+  const [trails, setTrails] = useState<readonly HailTrail[]>(HAIL_TRAILS);
+  const [loadError, setLoadError] = useState(false);
+  const [query, setQuery] = useState('');
+  useEffect(() => {
+    let cancelled = false;
+    void loadHailTrails().then((rows) => { if (!cancelled) setTrails(rows); }).catch(() => { if (!cancelled) setLoadError(true); });
+    return () => { cancelled = true; };
+  }, []);
+  const selectedSlug = window.location.hash.startsWith('#trail/') ? decodeURIComponent(window.location.hash.slice('#trail/'.length)) : null;
+  const selected = selectedSlug ? trails.find((trail) => trail.slug === selectedSlug) ?? null : null;
+  const visibleTrails = useMemo(() => {
+    const needle = query.trim().toLocaleLowerCase('ar');
+    return needle ? trails.filter((trail) => `${trail.name} ${trail.area} ${trail.description ?? ''}`.toLocaleLowerCase('ar').includes(needle)) : trails;
+  }, [query, trails]);
   return (
     <div className="home hail-catalog">
       <SiteHeader sticky />
@@ -18,10 +32,12 @@ export function HailTrails() {
             <img src={selected.image} alt={`مشهد توضيحي لـ ${selected.name}`} />
             <div className="hail-detail-body">
               <p className="hail-eyebrow">{selected.area}</p><h1>{selected.name}</h1>
+              {selected.description && <p>{selected.description}</p>}
               <TrailFacts distanceKm={selected.distanceKm} difficulty={selected.difficulty} />
               <dl className="hail-detail-list">
                 <div><dt>نقطة البداية</dt><dd>{selected.startPoint}</dd></div>
                 <div><dt>مقدار الصعود</dt><dd>{selected.elevationGainM == null ? 'قيد التحقق من ملف المسار' : `${selected.elevationGainM.toLocaleString('ar-SA')} م`}</dd></div>
+                {selected.durationMinutes != null && <div><dt>المدة</dt><dd>{selected.durationMinutes.toLocaleString('ar-SA')} دقيقة</dd></div>}
               </dl>
               <div className="hail-detail-actions">
                 {selected.gpxUrl ? <a className="btn btn-dark" href={selected.gpxUrl} download>تنزيل GPX</a> : <span className="hail-gpx-pending">ملف GPX غير متوفر حاليًا</span>}
@@ -33,15 +49,18 @@ export function HailTrails() {
           <>
             <header className="hail-catalog-heading">
               <p className="hail-eyebrow">دليل محلي يعمل من دون إذن الموقع</p><h1>مسارات الهايكنق في حائل</h1>
-              <p>ابدأ بهذه المسارات المعلنة رسميًا، ثم افتح الخريطة فقط عندما تحتاجها.</p>
+              <p>{trails.length.toLocaleString('ar-SA')} مسارًا مراجعًا يمكنك تصفحها محليًا، ثم افتح الخريطة فقط عندما تحتاجها.</p>
               <div className="hail-catalog-actions"><a className="btn btn-light" href="#map">عرض الخريطة</a><button className="btn btn-light" type="button" onClick={() => openMapWith({ kind: 'near-me' })}>بالقرب مني</button></div>
+              <label className="hail-trail-search"><span>ابحث في المسارات</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="مثال: عقدة أو توارن" /></label>
             </header>
+            {loadError && <p className="hail-verification-note" role="alert">تعذّر تحميل الملف الكامل؛ تُعرض المسارات الأساسية مؤقتًا.</p>}
             <section className="hail-trail-grid" aria-label="قائمة مسارات حائل">
-              {HAIL_TRAILS.map((trail) => <article className="hail-trail-card" key={trail.slug}>
-                <a href={`#trail/${trail.slug}`}><img src={trail.image} alt={`مشهد توضيحي لـ ${trail.name}`} /></a>
+              {visibleTrails.map((trail) => <article className="hail-trail-card" key={trail.slug}>
+                <a href={`#trail/${trail.slug}`}><img src={trail.image} alt={trail.name} onError={(event) => { event.currentTarget.src = `${import.meta.env.BASE_URL}brand/missing-place.png`; }} /></a>
                 <div className="hail-trail-card-body"><p className="hail-eyebrow">{trail.area}</p><h2><a href={`#trail/${trail.slug}`}>{trail.name}</a></h2><TrailFacts distanceKm={trail.distanceKm} difficulty={trail.difficulty} /><a className="hail-card-link" href={`#trail/${trail.slug}`}>عرض التفاصيل</a></div>
               </article>)}
             </section>
+            {visibleTrails.length === 0 && <p className="hail-verification-note">لا توجد مسارات مطابقة لعبارة البحث.</p>}
             <p className="hail-verification-note">المسافات والأسماء موثقة من وكالة الأنباء السعودية. تُستكمل الصعوبة ونقاط البداية وملفات GPX بعد مطابقتها مع الملفات الأصلية.</p>
           </>
         )}
