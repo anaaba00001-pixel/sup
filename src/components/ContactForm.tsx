@@ -4,10 +4,10 @@ import { useAuthUser } from '../lib/auth';
 import { Modal } from './Modal';
 
 const KINDS: { value: ContactKind; label: string; hint: string }[] = [
-  { value: 'question', label: 'Question', hint: 'Anything you want to ask' },
-  { value: 'feedback', label: 'Feedback', hint: 'What worked, what was confusing' },
-  { value: 'removal', label: 'Removal request', hint: 'Take something down — name the page or route' },
-  { value: 'other', label: 'Something else', hint: '' },
+  { value: 'question', label: 'سؤال', hint: 'أي شيء ترغب في السؤال عنه' },
+  { value: 'feedback', label: 'ملاحظات', hint: 'ما الذي أعجبك أو كان غير واضح' },
+  { value: 'removal', label: 'طلب إزالة', hint: 'اذكر الصفحة أو المسار المطلوب إزالته' },
+  { value: 'other', label: 'موضوع آخر', hint: '' },
 ];
 
 /**
@@ -34,7 +34,7 @@ export function ContactForm({ onSent }: { onSent?: () => void }) {
       await submitContact({ kind, message, author: user?.username ?? '', replyTo });
       setSent(true);
     } catch (err) {
-      setError(`Could not send: ${errorText(err)}`);
+      setError(`تعذّر الإرسال: ${errorText(err)}`);
     } finally {
       setBusy(false);
     }
@@ -44,11 +44,11 @@ export function ContactForm({ onSent }: { onSent?: () => void }) {
     return (
       <div className="contact-form">
         <p className="review-thanks">
-          Thank you — it is in the moderators' queue.{replyTo.trim() ? ' You left an email, so you will hear back there.' : ''}
+          شكرًا لك، وصلت رسالتك إلى قائمة المشرفين.{replyTo.trim() ? ' سنرد عليك عبر البريد الذي أدخلته.' : ''}
         </p>
         {onSent && (
           <button type="button" className="btn btn-dark contact-send" onClick={onSent}>
-            Done
+            تم
           </button>
         )}
       </div>
@@ -57,7 +57,7 @@ export function ContactForm({ onSent }: { onSent?: () => void }) {
 
   return (
     <div className="report-form contact-form">
-      <div className="report-kinds" role="radiogroup" aria-label="What is it about">
+      <div className="report-kinds" role="radiogroup" aria-label="موضوع الرسالة">
         {KINDS.map((option) => (
           <button
             key={option.value}
@@ -76,23 +76,23 @@ export function ContactForm({ onSent }: { onSent?: () => void }) {
         className="review-comment"
         rows={4}
         maxLength={1000}
-        placeholder="A link to the page, route or photo it is about helps."
+        placeholder="يساعدنا إرفاق رابط الصفحة أو المسار أو الصورة المقصودة."
         value={message}
         onChange={(event) => setMessage(event.target.value)}
       />
       <label className="field">
-        Email for a reply (optional)
+        البريد الإلكتروني للرد (اختياري)
         <input
           type="email"
           maxLength={160}
-          placeholder="Only if you want an answer back"
+          placeholder="أدخله فقط إذا كنت ترغب في تلقي رد"
           value={replyTo}
           onChange={(event) => setReplyTo(event.target.value)}
         />
       </label>
       {error && <p className="review-error">{error}</p>}
       <button type="button" className="btn btn-dark contact-send" disabled={!ready} onClick={() => void send()}>
-        {busy ? 'Sending…' : 'Send'}
+        {busy ? 'جارٍ الإرسال…' : 'إرسال'}
       </button>
     </div>
   );
@@ -101,7 +101,7 @@ export function ContactForm({ onSent }: { onSent?: () => void }) {
 /** The same form as a dialog, so the account menu can open it over any page. */
 export function ContactModal({ onClose }: { onClose: () => void }) {
   return (
-    <Modal title="Help and feedback" onClose={onClose}>
+    <Modal title="المساعدة والملاحظات" onClose={onClose}>
       <ContactForm onSent={onClose} />
     </Modal>
   );
