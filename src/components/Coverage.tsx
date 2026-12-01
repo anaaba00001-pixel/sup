@@ -46,7 +46,7 @@ export function useCountUp(target: number, durationMs = 900): number {
 }
 
 function CountUp({ value }: { value: number }) {
-  return <>{useCountUp(value).toLocaleString()}</>;
+  return <>{useCountUp(value).toLocaleString('ar-SA')}</>;
 }
 
 
@@ -77,7 +77,7 @@ function GoalRing({ routes, goal, share }: { routes: number; goal: number; share
       </svg>
       <span className="cov-ring-count">
         <strong><CountUp value={routes} /></strong>
-        <small>of {goal.toLocaleString()}</small>
+        <small>من {goal.toLocaleString('ar-SA')}</small>
       </span>
     </div>
   );
@@ -96,7 +96,7 @@ function GoalSteps({ routes, goal }: { routes: number; goal: number }) {
   const previous = at > 0 ? ladder[at - 1] : 0;
   const leg = Math.min(1, Math.max(0, (routes - previous) / (goal - previous)));
   return (
-    <ol className="cov-steps" aria-label="Route goals">
+    <ol className="cov-steps" aria-label="أهداف عدد المسارات">
       {steps.map((count, i) => {
         const state = routes >= count ? 'done' : count === goal ? 'current' : 'next';
         return (
@@ -104,11 +104,11 @@ function GoalSteps({ routes, goal }: { routes: number; goal: number }) {
             key={count}
             className={state}
             style={{ '--i': i, '--leg': `${leg * 100}%` } as React.CSSProperties}
-            aria-label={`${count.toLocaleString()} routes${state === 'done' ? ', reached' : state === 'current' ? ', next goal' : ''}`}
+            aria-label={`${count.toLocaleString('ar-SA')} مسار${state === 'done' ? '، تم بلوغه' : state === 'current' ? '، الهدف التالي' : ''}`}
           >
             <span className="cov-step-dot" aria-hidden="true">{state === 'done' && <CheckIcon size={10} />}</span>
-            <span className="cov-step-label" aria-hidden="true">{count.toLocaleString()}</span>
-            {state === 'current' && <span className="cov-step-tag" aria-hidden="true">Next goal</span>}
+            <span className="cov-step-label" aria-hidden="true">{count.toLocaleString('ar-SA')}</span>
+            {state === 'current' && <span className="cov-step-tag" aria-hidden="true">الهدف التالي</span>}
           </li>
         );
       })}
@@ -143,16 +143,16 @@ export function CoverageModal({ coverage, onClose, onUpload }: { coverage: Cover
   const cta = (
     <>
       <UploadIcon size={16} />
-      Upload GPX
+      رفع ملف GPX
     </>
   );
   return (
     <Modal
-      title="What's mapped"
+      title="ما الذي تم توثيقه؟"
       onClose={onClose}
       footer={
         <>
-          <span className="cov-foot-note">Every route is free to download.</span>
+          <span className="cov-foot-note">جميع المسارات متاحة للتنزيل مجانًا.</span>
           {onUpload ? (
             <button type="button" className="btn btn-accent" onClick={onUpload}>{cta}</button>
           ) : (
@@ -161,15 +161,15 @@ export function CoverageModal({ coverage, onClose, onUpload }: { coverage: Cover
         </>
       }
     >
-      <section className="cov-hero" aria-label="Community goal">
+      <section className="cov-hero" aria-label="هدف المجتمع">
         <GoalRing routes={routes} goal={goal} share={share} />
         <div className="cov-hero-copy">
-          <span className="cov-kicker">Community goal</span>
+          <span className="cov-kicker">هدف المجتمع</span>
           <strong>
-            {remaining.toLocaleString()} route{remaining === 1 ? '' : 's'} to go
+            متبقي {remaining.toLocaleString('ar-SA')} مسار
           </strong>
           <p>
-            {routes.toLocaleString()} of {goal.toLocaleString()} GPX routes shared so far. Share one from your watch and it goes on the map for everyone.
+            تمت مشاركة {routes.toLocaleString('ar-SA')} من أصل {goal.toLocaleString('ar-SA')} مسار GPX حتى الآن. شارك مسارًا من ساعتك ليظهر على الخريطة للجميع.
           </p>
         </div>
         <svg className="cov-hero-ridge" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">
@@ -183,24 +183,24 @@ export function CoverageModal({ coverage, onClose, onUpload }: { coverage: Cover
         <div>
           <span className="cov-stat-icon"><CategoryIcon id="hill" /></span>
           <strong><CountUp value={coverage.summits} /></strong>
-          <span>summits</span>
+          <span>قمة</span>
         </div>
         <div>
           <span className="cov-stat-icon"><CategoryIcon id="globe" /></span>
           <strong><CountUp value={coverage.countries} /></strong>
-          <span>countries</span>
+          <span>دولة</span>
         </div>
         <div>
           <span className="cov-stat-icon"><CategoryIcon id="hdb_block" /></span>
           <strong><CountUp value={coverage.builtClimbs} /></strong>
-          <span>stairs and blocks</span>
+          <span>درج ومبانٍ</span>
         </div>
       </div>
 
-      <Meter label="Places with a GPX" count={coverage.placesWithRoutes} share={coverage.gpxShare} />
-      <Meter label="Places with a photo" count={coverage.placesWithPhotos} share={coverage.photoShare} />
+      <Meter label="أماكن يتوفر لها ملف GPX" count={coverage.placesWithRoutes} share={coverage.gpxShare} />
+      <Meter label="أماكن تتوفر لها صورة" count={coverage.placesWithPhotos} share={coverage.photoShare} />
       <div className="coverage-row">
-        <span>Reviews</span>
+        <span>المراجعات</span>
         <strong><CountUp value={coverage.reviews} /></strong>
       </div>
     </Modal>

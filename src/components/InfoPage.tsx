@@ -9,11 +9,11 @@ import { SiteFooter, SiteHeader } from './SiteChrome';
 export type InfoPageId = 'privacy' | 'terms' | 'community' | 'data' | 'contact';
 
 const TABS: { id: InfoPageId; label: string }[] = [
-  { id: 'privacy', label: 'Privacy' },
-  { id: 'terms', label: 'Contributions and licences' },
-  { id: 'community', label: 'How we run and fund it' },
-  { id: 'data', label: 'Data and licences' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'privacy', label: 'الخصوصية' },
+  { id: 'terms', label: 'المساهمات والتراخيص' },
+  { id: 'community', label: 'كيف ندير المشروع ونموّله' },
+  { id: 'data', label: 'البيانات والتراخيص' },
+  { id: 'contact', label: 'تواصل معنا' },
 ];
 
 function Privacy() {
@@ -117,42 +117,42 @@ function Terms() {
 function Community() {
   return (
     <>
-      <h1>How we run and fund it</h1>
-      <p className="info-lead">hillGPX is free to use and owned by the community that builds it. This is the deal, in plain words.</p>
-      <h2>Open by default</h2>
+      <h1>كيف ندير المشروع ونموّله</h1>
+      <p className="info-lead">مسارات حائل مشروع مجاني تملكه وتطوره مجتمعاته. وفيما يلي آلية عمله بعبارات واضحة.</p>
+      <h2>مفتوح بشكل افتراضي</h2>
       <ul>
-        <li><strong>The code</strong> is open source under the MIT licence.</li>
-        <li><strong>Routes and reviews</strong> are shared under CC BY 4.0 — free to download and reuse, with credit to the contributor.</li>
-        <li><strong>Photos</strong> are shared under CC BY-SA 4.0, CC BY 4.0 or CC0, whichever the contributor picks.</li>
-        <li><strong>Map and summit data</strong> come from OpenStreetMap and GeoNames under their own open licences.</li>
+        <li><strong>الكود</strong> مفتوح المصدر بموجب ترخيص MIT.</li>
+        <li><strong>المسارات والمراجعات</strong> منشورة بموجب CC BY 4.0؛ ويمكن تنزيلها وإعادة استخدامها مع نسبها إلى المساهم.</li>
+        <li><strong>الصور</strong> منشورة بموجب CC BY-SA 4.0 أو CC BY 4.0 أو CC0 وفق اختيار المساهم.</li>
+        <li><strong>بيانات الخريطة والقمم</strong> مصدرها OpenStreetMap وGeoNames وفق تراخيصهما المفتوحة.</li>
       </ul>
-      <p>Browsing, downloading and uploading need no account and no payment, and everything contributed can be exported again — the archive never depends on one host.</p>
-      <h2>How people contribute</h2>
-      <p>Routes, ratings and reviews go live the moment they are sent. Photos appear after a quick volunteer check. The name a contributor gives is shown on everything they share.</p>
-      <h2>How quality stays high</h2>
+      <p>لا يحتاج التصفح أو التنزيل أو الرفع إلى حساب أو دفع، ويمكن تصدير جميع المساهمات مجددًا حتى لا يعتمد الأرشيف على مستضيف واحد.</p>
+      <h2>كيف يساهم الناس</h2>
+      <p>تُنشر المسارات والتقييمات والمراجعات عند إرسالها. وتظهر الصور بعد مراجعة تطوعية سريعة، كما يظهر اسم المساهم على كل ما يشاركه.</p>
+      <h2>كيف نحافظ على الجودة</h2>
       <ul>
-        <li>Duplicate tracks are refused automatically, and every route shows where its elevation numbers came from.</li>
-        <li>Volunteer moderators check photos and read every report; anything several people flag is hidden until a moderator looks.</li>
-        <li>Names, text and photos are screened by automated checks before they are stored.</li>
+        <li>تُرفض المسارات المكررة تلقائيًا، ويعرض كل مسار مصدر بيانات الارتفاع.</li>
+        <li>يراجع المشرفون المتطوعون الصور والبلاغات، ويُخفى المحتوى الذي يبلغ عنه عدة أشخاص إلى حين مراجعته.</li>
+        <li>تخضع الأسماء والنصوص والصور لفحوص آلية قبل تخزينها.</li>
       </ul>
-      <h2>Who runs it</h2>
+      <h2>من يدير المشروع</h2>
       <ul>
-        <li><strong>Maintainers</strong> — always at least two, so there is no single point of failure — look after the site.</li>
-        <li><strong>Moderators</strong> check photos and answer reports; they come from local running and hiking clubs.</li>
-        <li>Decisions are discussed in the open, and anything involving money gets a public discussion before it ships.</li>
+        <li><strong>القائمون على الصيانة</strong> لا يقل عددهم عن اثنين لضمان استمرارية الموقع.</li>
+        <li><strong>المشرفون</strong> يراجعون الصور والبلاغات، وينتمون إلى مجتمعات الجري والهايكنق المحلية.</li>
+        <li>تُناقش القرارات علنًا، ويخضع كل ما يتعلق بالمال لنقاش عام قبل اعتماده.</li>
       </ul>
-      <h2>What it costs</h2>
-      <p>hillGPX runs on free tiers today. Storing photos is the first thing likely to cost real money as the archive grows, and usage and spending are published so the community can see them.</p>
-      <h2>Paying for it, without selling out</h2>
+      <h2>تكلفة التشغيل</h2>
+      <p>يعمل المشروع حاليًا ضمن الخطط المجانية. ومع نمو الأرشيف يُتوقع أن يكون تخزين الصور أول بند مدفوع، وتُنشر بيانات الاستخدام والإنفاق ليطلع عليها المجتمع.</p>
+      <h2>تمويل المشروع من دون التفريط بمبادئه</h2>
       <ul>
-        <li>The map, downloads and uploads stay free forever.</li>
-        <li>Money never changes the data: no paid ranking, no hidden placements, and nobody's data or tracks are sold.</li>
-        <li>Anything sponsored is labelled "Sponsored" or "Partner", every time.</li>
-        <li>Income and spending are published.</li>
+        <li>تظل الخريطة والتنزيلات ورفع الملفات مجانية دائمًا.</li>
+        <li>لا يؤثر المال في ترتيب البيانات، ولا توجد مواضع مدفوعة مخفية، ولا تُباع بيانات المستخدمين أو مساراتهم.</li>
+        <li>يُوسم أي محتوى ممول بوضوح بعبارة «برعاية» أو «شريك».</li>
+        <li>تُنشر الإيرادات والمصروفات.</li>
       </ul>
-      <p>Donations and grants cover running costs first. Later, clearly labelled income — event listings, partner cards, tools for clubs — can fund maintainer time and moderation.</p>
-      <h2>Where it is heading</h2>
-      <p>An open archive where every route has a stable link, a downloadable original file, a licence and a credit — free for other apps and mirrors to build on.</p>
+      <p>تغطي التبرعات والمنح تكاليف التشغيل أولًا. ويمكن لاحقًا تمويل وقت الصيانة والإشراف من مصادر معلنة بوضوح، مثل قوائم الفعاليات وبطاقات الشركاء وأدوات الأندية.</p>
+      <h2>إلى أين يتجه المشروع</h2>
+      <p>نسعى إلى إنشاء أرشيف مفتوح يملك فيه كل مسار رابطًا ثابتًا وملفًا أصليًا قابلًا للتنزيل وترخيصًا ونسبًا واضحًا للمصدر، ليكون متاحًا للتطبيقات والمرايا الأخرى.</p>
     </>
   );
 }
@@ -239,7 +239,7 @@ export function InfoPage({ page }: { page: InfoPageId }) {
     <div className="info-page">
       <SiteHeader sticky center={<SiteSearch />} />
       <main className="info-page-body">
-        <nav className="info-tabs" aria-label="About hillGPX">
+        <nav className="info-tabs" aria-label="عن مسارات حائل">
           {TABS.map((tab) => (
             <a key={tab.id} href={`#${tab.id}`} aria-current={tab.id === page ? 'page' : undefined}>
               {tab.label}
