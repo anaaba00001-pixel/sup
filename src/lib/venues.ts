@@ -2,6 +2,7 @@ import type { Route, RouteDataset, Venue, VenueDataset, VenuePhoto, VenueType } 
 import { fetchRouteDownloads } from './api';
 import { haversineM } from './elevation';
 import { formatDistanceIn, type Units } from './units';
+import { routeInHail, venueInHail } from './cityScope';
 
 const FAVORITES_KEY = 'hillgpx:favorites';
 /** Bookmarked route slugs, kept apart from place favourites and from GPX files saved on the device. */
@@ -180,8 +181,8 @@ async function fetchDataset(baseUrl: string): Promise<Dataset> {
     fetchJson<RouteDataset>(`${baseUrl}/routes.json`),
   ]);
 
-  const venues = venueData.venues;
-  const routes = routeData.routes;
+  const venues = venueData.venues.filter(venueInHail);
+  const routes = routeData.routes.filter(routeInHail);
 
   // Public download counts ride along; no API (Pages build) just skips them.
   try {

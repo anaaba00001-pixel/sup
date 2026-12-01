@@ -16,6 +16,7 @@ import { VenueThumb } from './VenueThumb';
 import { TrailHero } from './TrailHero';
 import { RouteBookmarkButton } from './RouteBookmarkButton';
 import { useUnits } from './UnitsContext';
+import { HAIL_BOUNDS } from '../lib/cityScope';
 
 type Mode = 'climbs' | 'routes';
 
@@ -66,7 +67,7 @@ export function Landing() {
 
   // Local rows first (Singapore, Malaysia, then the rest), topped up with
   // "Highest peaks in …" rows to COUNTRY_ROWS in all.
-  const worldShown = rows ? worldList.slice(0, Math.max(0, COUNTRY_ROWS - rows.length)) : [];
+  const worldShown: CountrySummary[] = [];
 
   const placeRow = (row: RowSpec) => (
     <Row key={row.title} title={row.title} link={climbsIn(row.bounds)} loading={!rows} collage={collageOf(row.venues)}>
@@ -179,6 +180,16 @@ function showcase(venues: Venue[], limit = 12): Venue[] {
 }
 
 function buildRows(venues: Venue[], worldRows: ReadonlySet<string>): RowSpec[] {
+  void worldRows;
+  void boundsOf;
+  void regionBounds;
+  void interleave;
+  return venues.length > 0
+    ? [{ title: 'تلال ومسارات مدينة حائل', venues: showcase(venues), bounds: HAIL_BOUNDS, showKind: true }]
+    : [];
+  /* Legacy regional row builder retained below while the source datasets are
+     still shared with upstream HillGPX. It is unreachable in the Ha'il build. */
+  /*
   const byRegion = new Map<string, Venue[]>();
   for (const venue of venues) {
     const region = regionOf(venue.lng, venue.lat);
@@ -206,7 +217,7 @@ function buildRows(venues: Venue[], worldRows: ReadonlySet<string>): RowSpec[] {
     if (region === 'Singapore' || region === 'Malaysia' || list.length < 4 || worldRows.has(normalisePlace(region))) continue;
     rows.push({ title: `قمم في ${region}`, venues: showcase(list), bounds: boundsFor(region, list), showKind: false });
   }
-  return rows.filter((row) => row.venues.length > 0);
+  return rows.filter((row) => row.venues.length > 0); */
 }
 
 /** a1, b1, a2, b2, …, then whatever is left of the longer list. */

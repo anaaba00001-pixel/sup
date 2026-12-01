@@ -62,6 +62,7 @@ import { takeMapIntent } from './lib/mapIntent';
 import { countryArea, detectCountry } from './lib/country';
 import { formatRadius } from './lib/units';
 import { isWorldPeakSlug, peaksInView, worldPeakBySlug } from './lib/worldPeaks';
+import { routeInHail, venueInHail } from './lib/cityScope';
 
 /** One shared empty list, so "no dataset yet" is a stable reference to memo on. */
 const NO_VENUES: Venue[] = [];
@@ -273,7 +274,7 @@ function MapApp() {
 
     // Community routes are an addition to the committed ones; the map works without them.
     fetchCommunityRoutes()
-      .then(setCommunityRoutes)
+      .then((routes) => setCommunityRoutes(routes.filter(routeInHail)))
       .catch((err: Error) => console.warn('Community routes unavailable:', err.message))
       .finally(() => setRoutesReady(true));
 
@@ -309,7 +310,10 @@ function MapApp() {
     if (!viewport) return;
     let cancelled = false;
     void peaksInView(viewport).then((peaks) => {
-      if (!cancelled) setWorldPeaks(peaks.length ? peaks : NO_VENUES);
+      if (!cancelled) {
+        const inHail = peaks.filter(venueInHail);
+        setWorldPeaks(inHail.length ? inHail : NO_VENUES);
+      }
     });
     return () => {
       cancelled = true;
@@ -360,7 +364,7 @@ function MapApp() {
     if (!dataset) return NO_VENUES;
     if (!worldPeaks.length && !savedPeaks.length) return dataset.venues;
     const onScreen = new Set(worldPeaks.map((peak) => peak.slug));
-    return [...dataset.venues, ...worldPeaks, ...savedPeaks.filter((peak) => !onScreen.has(peak.slug))];
+    return [...dataset.venues, ...worldPeaks, ...savedPeaks.filter((peak) => venueInHail(peak) && !onScreen.has(peak.slug))];
   }, [dataset, worldPeaks, savedPeaks]);
   const venueBySlug = useMemo(() => {
     const map = new Map(dataset?.bySlug ?? []);
@@ -441,7 +445,7 @@ function MapApp() {
   }, [localRoutes, communityRoutes]);
 
   const allRoutes = useMemo(
-    () => [...(dataset?.routes ?? []), ...communityRoutes, ...localRoutes],
+    () => [...(dataset?.routes ?? []), ...communityRoutes, ...localRoutes].filter(routeInHail),
     [dataset, communityRoutes, localRoutes],
   );
   const routeBookmarks = useRouteBookmarks();

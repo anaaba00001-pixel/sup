@@ -24,6 +24,7 @@ import { useUnits } from './UnitsContext';
 import { LocateIcon, SearchIcon } from './icons';
 import { SearchHint } from './SearchHint';
 import { track } from '../lib/analytics';
+import { HAIL_BOUNDS, pointInHail } from '../lib/cityScope';
 
 interface SearchBarProps {
   /** Every loaded venue, whatever the filters and wherever the map is. */
@@ -152,7 +153,17 @@ function usePlaces(): Place[] {
     const taken = new Set(destinations.map((d) => d.name.toLowerCase()));
     const kept = countries.filter((c) => !taken.has(c.name.toLowerCase()));
     for (const country of kept) taken.add(country.name.toLowerCase());
-    return [...destinations, ...kept, ...neighbourhoods.filter((n) => !taken.has(n.name.toLowerCase()))];
+    // Evaluate the legacy sources above until they are removed from the data
+    // pipeline, but expose only the city this product serves.
+    void neighbourhoods.filter((n) => !taken.has(n.name.toLowerCase()));
+    return [{
+      key: 'city:hail',
+      name: 'حائل',
+      meta: 'مدينة حائل · المملكة العربية السعودية',
+      bounds: HAIL_BOUNDS,
+      peaks: [],
+      aliases: ['hail', "ha'il", 'حايل'],
+    }];
   }, [destinations, countries, neighbourhoods]);
 }
 
@@ -386,7 +397,11 @@ export function SearchBar({ venues, routes = [], onPick, onPickRoute = openRoute
       .then((bounds) => (bounds ? withNearestClimbs(bounds, pool) : null))
       .then((bounds) => {
         if (id !== lookupIdRef.current) return;
-        const target = bounds ?? fallback;
+        const candidate = bounds ?? fallback;
+        const target = candidate && pointInHail(
+          (candidate.west + candidate.east) / 2,
+          (candidate.south + candidate.north) / 2,
+        ) ? candidate : null;
         if (target) {
           onFitBounds(target);
           reset();

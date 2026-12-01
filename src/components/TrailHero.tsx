@@ -123,16 +123,16 @@ export function TrailHero() {
           ليكن <span>الدرب</span> رفيقك
         </h1>
         <p className="trail-hero-lead">
-          تلال وجبال وسلالم ومبانٍ شاهقة حول العالم، مع مسارات GPX مجانية وبيانات ارتفاع دقيقة.
+          اكتشف تلال ومسارات مدينة حائل، مع ملفات GPX مجانية وبيانات ارتفاع دقيقة.
         </p>
         <div className="trail-hero-actions">
           <button type="button" className="btn btn-dark" onClick={() => openMapWith({ kind: 'near-me' })}>
             <LocateIcon size={16} />
-            مسارات قريبة مني
+            مسارات حائل
           </button>
           <button type="button" className="btn btn-light" onClick={searchByRegion}>
             <SearchIcon size={16} />
-            البحث حسب المنطقة
+            ابحث داخل حائل
           </button>
           <a className="btn btn-light" href="#import" onClick={openImportHere}>
             <UploadIcon size={16} />

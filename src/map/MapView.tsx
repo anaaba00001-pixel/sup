@@ -22,6 +22,7 @@ import type { Route, RoutePoint, Venue } from '../types';
 import type { RoutePhoto } from '../lib/api';
 import { rankingHeight, type Bounds } from '../lib/venues';
 import { haversineM } from '../lib/elevation';
+import { HAIL_BOUNDS, HAIL_CENTRE } from '../lib/cityScope';
 import { useUnits } from '../components/UnitsContext';
 import { VenueCard } from '../components/VenueCard';
 import { RoutePhotoViewer } from '../components/RoutePhotoViewer';
@@ -66,7 +67,6 @@ const VENUE_POPUP_OFFSET: Offset = {
 };
 
 /** Where the data currently is — the opening view, not a fence. */
-const SINGAPORE_CENTRE: [number, number] = [103.8198, 1.3521];
 
 function addUserLocationSource(map: MlMap) {
   map.addSource('user-location', {
@@ -600,9 +600,13 @@ export function MapView({
     const map = new MapLibreMap({
       container: containerRef.current,
       style: MAP_STYLE_URL,
-      center: SINGAPORE_CENTRE,
-      zoom: 11,
-      minZoom: 2,
+      center: HAIL_CENTRE,
+      zoom: 11.5,
+      minZoom: 9,
+      maxBounds: [
+        [HAIL_BOUNDS.west, HAIL_BOUNDS.south],
+        [HAIL_BOUNDS.east, HAIL_BOUNDS.north],
+      ],
       renderWorldCopies: false,
       attributionControl: { compact: true },
     });
