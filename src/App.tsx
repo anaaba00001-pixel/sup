@@ -567,6 +567,10 @@ function MapApp() {
 
   const selectVenue = useCallback(
     (slug: string | null, fly = false) => {
+      if (slug?.startsWith('hail-trail-')) {
+        window.location.hash = `#trail/${encodeURIComponent(slug.slice('hail-trail-'.length))}`;
+        return;
+      }
       setSelectedSlug(slug);
       setActiveRouteSlug(null);
       setUserLocation(null);

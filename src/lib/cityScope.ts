@@ -1,8 +1,8 @@
 import type { Route, Venue } from '../types';
 import type { Bounds } from './venues';
 
-/** The urban area of Ha'il, Saudi Arabia. The product is intentionally local. */
-export const HAIL_BOUNDS: Bounds = { west: 41.52, south: 27.32, east: 41.98, north: 27.76 };
+/** Ha'il Region bounds, expanded to include the reviewed local trail catalogue. */
+export const HAIL_BOUNDS: Bounds = { west: 39.9, south: 26.8, east: 43.8, north: 28.35 };
 export const HAIL_CENTRE: [number, number] = [41.696, 27.511];
 
 export function pointInHail(lng: number, lat: number): boolean {
