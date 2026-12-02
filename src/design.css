@@ -3053,8 +3053,7 @@
   justify-content: center;
   min-width: 0;
 }
-/* The logo: mark and name in one colour, as Airbnb's is; a rounded face at a
-   700 weight with tight tracking reads crisper than the old 620 Figtree. */
+/* يبقى الشعار النصي على خط Nunito المستقل، بينما تستخدم بقية الواجهة خط Lateef. */
 .wordmark {
   display: inline-flex;
   align-items: center;
@@ -7563,7 +7562,7 @@
 
 /* ===== Account area v2: avatar menu, profile, settings ===================
    Palette is namespaced (--ac-*) and used only by the account pages, the
-   avatar menu and their dialogs; type, spacing and the Figtree face are the
+   avatar menu and their dialogs; type, spacing and the Lateef face are the
    site's own. */
 :root {
   --ac-brand: #018790;

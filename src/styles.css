@@ -15,7 +15,8 @@
   --shadow-card: 0 6px 16px rgb(0 0 0 / 12%);
   --radius: 12px;
   --topbar-h: 64px;
-  --font-sans: 'Figtree', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+  --font-sans: 'Lateef', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --font-quran: 'Amiri Quran', 'Amiri', serif;
 
   /* Type scale */
   --t1: 13px;
@@ -53,7 +54,7 @@ body,
 body {
   background: var(--bg);
   color: var(--ink);
-  font: 15px/1.5 var(--font-sans);
+  font: 18px/1.5 var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
