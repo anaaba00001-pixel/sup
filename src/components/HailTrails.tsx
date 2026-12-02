@@ -141,7 +141,7 @@ export function HailTrails() {
             <header className="hail-catalog-heading">
               <p className="hail-eyebrow">دليل محلي يعمل من دون إذن الموقع</p><h1>مسارات الهايكنق في حائل</h1>
               <p>{trails.length.toLocaleString('ar-SA')} مسارًا مراجعًا يمكنك تصفحها محليًا، ثم افتح الخريطة فقط عندما تحتاجها.</p>
-              <div className="hail-catalog-actions"><a className="btn btn-light" href="#map">المسارات على الخريطة</a><button className="btn btn-light" type="button" onClick={() => openMapWith({ kind: 'near-me' })}>بالقرب مني</button></div>
+              <div className="hail-catalog-actions"><a className="btn btn-light" href="#map">خريطة الأماكن</a><button className="btn btn-light" type="button" onClick={() => openMapWith({ kind: 'near-me' })}>بالقرب مني</button></div>
               <label className="hail-trail-search"><span>ابحث في المسارات</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="مثال: عقدة أو توارن" /></label>
               <div className="hail-place-groups" aria-label="تصنيف المكان">
                 {PLACE_GROUPS.map((group) => <button key={group.id} type="button" className={placeGroup === group.id ? 'on' : ''} onClick={() => setPlaceGroup(group.id)}>{group.label}</button>)}
