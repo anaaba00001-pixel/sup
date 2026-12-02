@@ -23,7 +23,7 @@ import { SiteFooter, SiteHeader } from './SiteChrome';
 import { SEARCH_OPENS_MAP, SearchBar, SiteSearch } from './SearchBar';
 import { RatingLabel } from './ResultsList';
 import { ReviewCard, StarPicker } from './ReviewCard';
-import { directionsUrl, venueConditions, type Conditions } from '../lib/conditions';
+import { directionsUrl } from '../lib/conditions';
 import { Modal } from './Modal';
 import { FadeImage } from './FadeImage';
 import { OpenSourceBadge } from './OpenSourceNotice';
@@ -448,44 +448,11 @@ function ReviewsSection({ venue, reviews, rating, initialRating, onPosted, secti
   );
 }
 
-/** The side card: what you need right before you go — conditions now, light, and getting there. */
+/** The side card keeps the one action needed before leaving: directions. */
 function PlanCard({ venue }: { venue: Venue }) {
-  const [conditions, setConditions] = useState<Conditions | null | undefined>(undefined);
-  useEffect(() => {
-    let cancelled = false;
-    void venueConditions(venue).then((value) => {
-      if (!cancelled) setConditions(value);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [venue]);
-
   return (
     <div className="plan-card">
-      <p className="plan-kicker">Conditions now{venue.type === 'hill' ? ' at the summit' : ''}</p>
-      {conditions === undefined ? (
-        <div className="plan-weather loading" aria-busy="true" />
-      ) : conditions ? (
-        <>
-          <div className="plan-weather">
-            <strong>{conditions.temperatureC}°</strong>
-            <div>
-              <span>{conditions.summary}</span>
-              <span className="muted">Feels {conditions.feelsLikeC}° · Wind {conditions.windKmh} km/h</span>
-            </div>
-          </div>
-          <dl className="plan-facts">
-            <div><dt>Rain today</dt><dd>{conditions.rainChance != null ? `${conditions.rainChance}%` : '—'}</dd></div>
-            <div><dt>Sunrise</dt><dd>{conditions.sunrise ?? '—'}</dd></div>
-            <div><dt>Sunset</dt><dd>{conditions.sunset ?? '—'}</dd></div>
-          </dl>
-        </>
-      ) : (
-        <p className="muted">Weather is unavailable right now.</p>
-      )}
-      <a className="venue-primary-action" href={directionsUrl(venue)} target="_blank" rel="noreferrer"><MapIcon size={16} />Get directions</a>
-      <p className="plan-credit">Weather by <a href="https://open-meteo.com" target="_blank" rel="noreferrer">Open-Meteo</a></p>
+      <a className="venue-primary-action" href={directionsUrl(venue)} target="_blank" rel="noreferrer"><MapIcon size={16} />الحصول على الاتجاهات</a>
     </div>
   );
 }
