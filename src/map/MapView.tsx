@@ -265,10 +265,13 @@ function localizeMapLabels(map: MlMap): void {
     const original = originals.get(layer.id);
     if (original == null) continue;
 
+    const canLocalize = typeof original === 'string' || Array.isArray(original);
     map.setLayoutProperty(
       layer.id,
       'text-field',
-      arabic ? ['coalesce', ['get', 'name:ar'], original] : original,
+      arabic && canLocalize
+        ? ['coalesce', ['get', 'name:ar'], original]
+        : original,
     );
   }
 }
