@@ -14,7 +14,6 @@ import { lockPageScroll } from '../lib/dom';
 import type { Route, Venue, VenueType } from '../types';
 import {
   NO_FILTERS,
-  VENUE_TYPE_LABEL,
   activeFilterCount,
   filterVenues,
   rankingHeight,
@@ -203,7 +202,7 @@ function CategoryBarInner({
       {/* One slot count for both modes, so the centred row is the same width
           in Climbs and Routes and nothing shifts when you switch. */}
       <div className="filterbar-row" style={{ '--category-slots': Math.max(routeSlots, climbSlots) } as React.CSSProperties}>
-        <div className="mode-switch" role="tablist" aria-label="Browse">
+        <div className="mode-switch" role="tablist" aria-label="نوع الاستكشاف">
           {(['climbs', 'routes'] as const).map((value) => (
             <button
               key={value}
@@ -213,7 +212,7 @@ function CategoryBarInner({
               className={`mode-tab${mode === value ? ' on' : ''}`}
               onClick={() => onModeChange(value)}
             >
-              {value === 'climbs' ? 'أماكن التسلق' : 'المسارات'}
+              {value === 'climbs' ? 'الأماكن' : 'المسارات'}
             </button>
           ))}
           <span className={`mode-thumb ${mode}`} aria-hidden="true" />
@@ -475,6 +474,9 @@ function ClimbCategories({ types, visibleVenues, filters, onChange, savedCount }
 
   const count = activeFilterCount(filters);
   const active = climbCategoryOf(filters);
+  // A grouped category such as "صخور وكهوف" is one user choice even though
+  // it maps to two stored venue types.
+  const badgeCount = count - Math.max(0, filters.types.length - 1);
   const pick = (category: ClimbCategory) =>
     onChange({
       ...filters,
@@ -531,7 +533,7 @@ function ClimbCategories({ types, visibleVenues, filters, onChange, savedCount }
       >
         <SlidersIcon />
         <span className="filter-open-label">تصفية</span>
-        {count > 0 && <span className="filter-badge">{count}</span>}
+        {badgeCount > 0 && <span className="filter-badge">{badgeCount}</span>}
       </button>
 
       {modalOpen && (
@@ -563,7 +565,6 @@ interface FilterModalProps extends FilterBarProps {
  * or the footer button) keeps what is chosen; the footer button only closes.
  */
 function FilterModal({
-  types,
   visibleVenues,
   filters,
   onChange,
@@ -662,7 +663,9 @@ function FilterModal({
     [visibleVenues],
   );
 
-  const selectedType: VenueType | null = draft.types.length === 1 ? draft.types[0] : null;
+  const selectedCategory = draft.types.length === 0
+    ? 'all'
+    : CLIMB_CATEGORIES.find((category) => sameTypes(category.types, draft.types))?.id ?? null;
 
   // Portalled to the body: .filterbar sits in a stacking context below the
   // topbar, so a scrim rendered in place would be painted under the search bar
@@ -705,23 +708,41 @@ function FilterModal({
         <div className="filter-modal-body">
           <section className="filter-group">
             <h3 id="filter-type-label">نوع المكان</h3>
-            {/* One choice: Any, or one specific type. */}
+            {/* The same Hail-specific groups used by the category bar. */}
             <div className="seg" role="radiogroup" aria-labelledby="filter-type-label">
               <Segment
-                selected={selectedType === null}
+                selected={selectedCategory === 'all'}
                 onSelect={() => setDraft({ ...draft, types: [] })}
               >
-                أي نوع
+                كل الأماكن
               </Segment>
-              {types.map((type) => (
+              {CLIMB_CATEGORIES.map((category) => (
                 <Segment
-                  key={type}
-                  selected={selectedType === type}
-                  onSelect={() => setDraft({ ...draft, types: [type] })}
+                  key={category.id}
+                  selected={selectedCategory === category.id}
+                  onSelect={() => setDraft({ ...draft, types: [...category.types] })}
                 >
-                  {VENUE_TYPE_LABEL[type]}
+                  {category.label}
                 </Segment>
               ))}
+            </div>
+          </section>
+
+          <section className="filter-group">
+            <h3 id="filter-availability-label">التوفر</h3>
+            <div className="seg" role="radiogroup" aria-labelledby="filter-availability-label">
+              <Segment
+                selected={!draft.withPhoto}
+                onSelect={() => setDraft({ ...draft, withPhoto: false })}
+              >
+                كل النتائج
+              </Segment>
+              <Segment
+                selected={draft.withPhoto}
+                onSelect={() => setDraft({ ...draft, withPhoto: true })}
+              >
+                توجد صور
+              </Segment>
             </div>
           </section>
 

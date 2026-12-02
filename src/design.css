@@ -5087,17 +5087,72 @@
    activity colour, because it holds a mix. */
 .route-pin.route-cluster .route-pin-badge { background: var(--ink); }
 
-/* Category slots have a fixed width, so the icons sit in the same places in
-   Climbs and Routes and nothing slides when you switch. */
+/* Hail place taxonomy: the bar reads from right to left, keeps the Places /
+   Routes switch stable, and lets the eight Arabic groups scroll without
+   clipping their two-line labels. */
+.filterbar {
+  direction: rtl;
+}
+.filterbar .filterbar-row {
+  height: 86px;
+}
+.filterbar .mode-switch {
+  width: 164px;
+}
+.filterbar .mode-thumb {
+  right: 4px;
+  left: auto;
+}
+.filterbar .mode-thumb.routes {
+  transform: translateX(-100%);
+}
 .filterbar .categories {
   gap: 0;
+  direction: rtl;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-padding-inline: 12px;
+  mask-image: linear-gradient(90deg, transparent 0, #000 36px, #000 100%);
 }
 .filterbar .category {
-  width: 96px;
+  width: 104px;
+  padding-inline: 6px;
+  white-space: normal;
+}
+.filterbar .category-label {
+  display: -webkit-box;
+  min-height: 2.4em;
+  overflow: hidden;
+  line-height: 1.2;
+  text-align: center;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 @media (max-width: 743px) {
+  .filterbar .filterbar-row {
+    height: 68px;
+  }
+  .filterbar .mode-switch {
+    width: auto;
+  }
+  .filterbar .mode-thumb {
+    right: 3px;
+    left: auto;
+  }
   .filterbar .category {
     width: 64px;
+  }
+  .filterbar .category-label {
+    display: none;
+  }
+  .filterbar .category-label-short {
+    display: inline;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .filterbar .categories,
+  .filterbar .categories:has(> :nth-child(5)) {
+    mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 100%);
   }
 }
 .tile-top .activity-tag,
