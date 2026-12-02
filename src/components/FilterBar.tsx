@@ -56,14 +56,43 @@ interface CategoryBarProps extends FilterBarProps {
   onRouteFiltersChange: (filters: RouteFilters) => void;
 }
 
-type ClimbCategory = 'all' | VenueType | 'photo' | 'liked';
+type ClimbCategory =
+  | 'all'
+  | 'highlands'
+  | 'wadis'
+  | 'rocks'
+  | 'desert_places'
+  | 'nature'
+  | 'heritage_places'
+  | 'services'
+  | 'liked';
+
+const CLIMB_CATEGORIES: readonly {
+  id: Exclude<ClimbCategory, 'all' | 'liked'>;
+  types: readonly VenueType[];
+  label: string;
+  shortLabel: string;
+}[] = [
+  { id: 'highlands', types: ['hill'], label: 'جبال ومرتفعات', shortLabel: 'جبال' },
+  { id: 'wadis', types: ['wadi'], label: 'أودية وشِعاب', shortLabel: 'أودية' },
+  { id: 'rocks', types: ['rock_formation', 'cave'], label: 'صخور وكهوف', shortLabel: 'صخور' },
+  { id: 'desert_places', types: ['desert'], label: 'نفود وصحراء', shortLabel: 'صحراء' },
+  { id: 'nature', types: ['park', 'viewpoint'], label: 'منتزهات ومواقع طبيعية', shortLabel: 'طبيعة' },
+  { id: 'heritage_places', types: ['heritage'], label: 'تراث وآثار', shortLabel: 'تراث' },
+  { id: 'services', types: ['facility', 'stairs', 'hdb_block', 'carpark', 'bridge'], label: 'مرافق وخدمات', shortLabel: 'خدمات' },
+];
+
+function sameTypes(left: readonly VenueType[], right: readonly VenueType[]): boolean {
+  return left.length === right.length && left.every((type) => right.includes(type));
+}
 
 function climbCategoryOf(filters: VenueFilters): ClimbCategory | null {
   const { types, notableOnly, withPhoto, savedOnly } = filters;
   if (savedOnly) return types.length === 0 && !notableOnly && !withPhoto ? 'liked' : null;
   if (types.length === 0 && !notableOnly && !withPhoto) return 'all';
-  if (types.length === 1 && !notableOnly && !withPhoto) return types[0];
-  if (types.length === 0 && !notableOnly && withPhoto) return 'photo';
+  if (!notableOnly && !withPhoto) {
+    return CLIMB_CATEGORIES.find((category) => sameTypes(category.types, types))?.id ?? null;
+  }
   return null;
 }
 
@@ -75,6 +104,13 @@ const CLIMB_PATHS: Record<string, string> = {
   hdb_block: 'M5 21V4.5h9V21 M14 9h5v12 M3 21h18 M8 8h1.5M8 11.5h1.5M8 15h1.5M11 8h.01M11 11.5h.01M11 15h.01 M16.5 12.5h.01M16.5 16h.01',
   stairs: 'M3 20h4v-4h4v-4h4V8h4V4 M3 20h18',
   carpark: 'M4 21V4h16v17 M9 16V8h3.5a2.5 2.5 0 0 1 0 5H9',
+  highlands: 'M2 19 9 7l3.5 5.5L15 9l7 10Z M9 7l1.6 2.8',
+  wadis: 'M2 7c4 0 4 5 8 5s4-5 12-5 M2 14c4 0 4 3 8 3s4-3 12-3',
+  rocks: 'M3 20 6 9l5-5 3.5 5L18 7l3 13Z M8 20c.5-4 2-6 4-6s3.5 2 4 6',
+  desert_places: 'M2 17c4-7 8-7 12-1 3-3 5-3 8-1 M2 20h20',
+  nature: 'M12 21v-7 M8 21h8 M12 14c-4 0-6-2.5-6-5.5S8.5 3 12 3s6 2 6 5.5S16 14 12 14Z',
+  heritage_places: 'M3 9 12 4l9 5 M5 10v8 M9 10v8 M15 10v8 M19 10v8 M3 20h18',
+  services: 'M4 4h16v16H4z M12 8v8 M8 12h8',
 };
 
 const HEART = <path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" />;
@@ -158,8 +194,9 @@ function CategoryBarInner({
     routeFilters.category !== id &&
     filterRoutes(routes, { ...NO_ROUTE_FILTERS, category: id }, bookmarks).length === 0;
   const routeSlots = ROUTE_CATEGORIES.filter((category) => !hiddenRouteCategory(category.id)).length;
-  // All, one per type, With photos, and Saved once something is hearted.
-  const climbSlots = 2 + climbProps.types.length + (climbProps.savedCount > 0 || climbProps.filters.savedOnly ? 1 : 0);
+  // The Hail taxonomy has eight stable top-level choices; Saved is appended
+  // only once the visitor has something in it.
+  const climbSlots = 1 + CLIMB_CATEGORIES.length + (climbProps.savedCount > 0 || climbProps.filters.savedOnly ? 1 : 0);
 
   return (
     <div className="filterbar">
@@ -441,9 +478,11 @@ function ClimbCategories({ types, visibleVenues, filters, onChange, savedCount }
   const pick = (category: ClimbCategory) =>
     onChange({
       ...filters,
-      types: category === 'all' || category === 'photo' || category === 'liked' ? [] : [category],
+      types: category === 'all' || category === 'liked'
+        ? []
+        : [...(CLIMB_CATEGORIES.find((item) => item.id === category)?.types ?? [])],
       notableOnly: false,
-      withPhoto: category === 'photo',
+      withPhoto: false,
       savedOnly: category === 'liked',
     });
 
@@ -452,21 +491,15 @@ function ClimbCategories({ types, visibleVenues, filters, onChange, savedCount }
   // than offered and answered with an empty list.
   const present = useMemo(() => {
     const kinds = new Set<ClimbCategory>(['all', 'liked']);
-    for (const venue of visibleVenues) {
-      kinds.add(venue.type);
-      if (venue.photo) kinds.add('photo');
+    for (const category of CLIMB_CATEGORIES) {
+      if (visibleVenues.some((venue) => category.types.includes(venue.type))) kinds.add(category.id);
     }
     return kinds;
   }, [visibleVenues]);
 
   const categories: { id: ClimbCategory; label: string; shortLabel?: string }[] = [
     { id: 'all', label: t('venue.categories.all'), shortLabel: t('venue.categories.all') },
-    ...types.map((type) => ({
-      id: type as ClimbCategory,
-      label: type === 'hill' ? t('venue.categories.hills') : t(`venue.types.${type}`),
-      shortLabel: type === 'hill' ? t('venue.kind.mountain') : t(`venue.kind.${type}`),
-    })),
-    { id: 'photo', label: t('venue.categories.photo'), shortLabel: t('common.photos') },
+    ...CLIMB_CATEGORIES,
     ...(savedCount > 0 || filters.savedOnly ? [{ id: 'liked' as const, label: `المحفوظة (${savedCount})`, shortLabel: 'محفوظة' }] : []),
   ];
 
