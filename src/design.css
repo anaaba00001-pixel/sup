@@ -3928,6 +3928,21 @@
    width, y in pixels. The drawn line scales with it (a non-scaling stroke
    breaks pathLength, and the draw stopped short of the flag); the trail is
    wide and shallow, so the stretch does not show. */
+.home-suggestions { padding: 22px 0 10px; }
+.home-suggestions-head { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 14px; }
+.home-suggestions-head p { margin: 0 0 2px; color: var(--accent); font-size: 14px; font-weight: 800; }
+.home-suggestions-head h2 { margin: 0; font-size: clamp(21px, 3vw, 28px); }
+.home-suggestions-head > a { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.home-suggestion-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.home-suggestion-card { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; min-height: 76px; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: #fff; color: var(--ink); box-shadow: 0 5px 18px rgba(14,55,52,.06); transition: translate .2s ease, box-shadow .2s ease; }
+.home-suggestion-card:hover { translate: 0 -2px; box-shadow: 0 9px 24px rgba(14,55,52,.11); }
+.home-suggestion-card .card-thumb { width: 76px; height: 76px; border-radius: 0; }
+.home-suggestion-card > span { display: grid; gap: 2px; padding: 10px 12px; min-width: 0; }
+.home-suggestion-card strong, .home-suggestion-card small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-suggestion-card small { color: var(--muted); }
+.suggestion-loading { background: linear-gradient(100deg, #f1f3f2 30%, #fafbfa 50%, #f1f3f2 70%); background-size: 240% 100%; animation: skeleton-shimmer 1.4s infinite; }
+@media (max-width: 900px) { .home-suggestion-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .home-suggestions { padding-top: 18px; } .home-suggestions-head { align-items: start; } .home-suggestions-head > a { font-size: 14px; } .home-suggestion-grid { grid-template-columns: 1fr; } }
 .trail-hero {
   position: relative;
   isolation: isolate;
