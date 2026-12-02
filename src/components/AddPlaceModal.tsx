@@ -6,12 +6,12 @@ import type { VenueType } from '../types';
 import { Modal } from './Modal';
 
 const TYPES: { value: VenueType; label: string }[] = [
-  { value: 'hill', label: 'Hill or mountain' },
-  { value: 'stairs', label: 'Stairs' },
-  { value: 'hdb_block', label: 'Tall block' },
-  { value: 'park', label: 'Park' },
-  { value: 'carpark', label: 'Carpark' },
-  { value: 'bridge', label: 'Bridge' },
+  { value: 'hill', label: 'تل أو جبل' },
+  { value: 'stairs', label: 'درج' },
+  { value: 'hdb_block', label: 'مبنى مرتفع' },
+  { value: 'park', label: 'منتزه' },
+  { value: 'carpark', label: 'موقف سيارات' },
+  { value: 'bridge', label: 'جسر' },
 ];
 
 const num = (text: string, min: number, max: number) => {
@@ -20,9 +20,9 @@ const num = (text: string, min: number, max: number) => {
 };
 
 /**
- * Suggest a place that is missing, from the footer's "Add a missing place".
- * It lands in the moderators' report queue like a contact message; a wrong
- * height is worse than a gap, so the numbers can be left blank.
+ * اقتراح مكان غير موجود من رابط «إضافة مكان غير موجود» في تذييل الصفحة.
+ * يصل الاقتراح إلى قائمة مراجعة المشرفين مثل رسالة التواصل. ويمكن ترك
+ * الأرقام فارغة لأن إدخال ارتفاع خاطئ أسوأ من عدم إدخاله.
  */
 export function AddPlaceModal({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState('');
@@ -68,7 +68,7 @@ export function AddPlaceModal({ onClose }: { onClose: () => void }) {
       await submitPlaceSuggestion({ name, type, lat, lng, gainM, summitM, source, notes, author: user?.username ?? '' });
       setSent(true);
     } catch (err) {
-      setError(`Could not send: ${errorText(err)}`);
+      setError(`تعذّر إرسال الاقتراح: ${errorText(err)}`);
     } finally {
       setBusy(false);
     }
@@ -76,35 +76,35 @@ export function AddPlaceModal({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal
-      title="Add a missing place"
+      title="إضافة مكان غير موجود"
       onClose={onClose}
       footer={
         sent ? (
           <button type="button" className="btn btn-dark" onClick={onClose}>
-            Done
+            تم
           </button>
         ) : (
           <button type="button" className="btn btn-dark" disabled={!ready} onClick={() => void send()}>
-            {busy ? 'Sending…' : 'Suggest it'}
+            {busy ? 'جارٍ الإرسال…' : 'إرسال الاقتراح'}
           </button>
         )
       }
     >
       {sent ? (
-        <p className="review-thanks">Thank you — a moderator will check the details and add it to the map.</p>
+        <p className="review-thanks">شكرًا لك — سيراجع أحد المشرفين التفاصيل ويضيف المكان إلى الخريطة.</p>
       ) : (
         <div className="report-form contact-form add-place-form">
           <p className="add-place-note">
-            Public places only — if access is gated or restricted, say so in the notes. Leave a number blank rather than
-            guessing; a wrong height is worse than a gap.
+            أضف الأماكن العامة فقط. إذا كان الدخول مقيّدًا أو يتطلب تصريحًا، فاذكر ذلك في الملاحظات. اترك الرقم فارغًا بدلًا من
+            تخمينه؛ فعدم إدخال الارتفاع أفضل من إدخال قيمة خاطئة.
           </p>
           <label className="field">
-            Name
-            <input type="text" maxLength={80} placeholder="Bukit Timah Hill" value={name} onChange={(event) => setName(event.target.value)} />
+            اسم المكان
+            <input type="text" maxLength={80} placeholder="جبل السمراء" value={name} onChange={(event) => setName(event.target.value)} />
           </label>
           <div className="field">
-            Type
-            <div className="chip-row" role="radiogroup" aria-label="Type of place">
+            نوع المكان
+            <div className="chip-row" role="radiogroup" aria-label="نوع المكان">
               {TYPES.map((option) => (
                 <button
                   key={option.value}
@@ -121,45 +121,45 @@ export function AddPlaceModal({ onClose }: { onClose: () => void }) {
           </div>
           <div className="add-place-coords">
             <label className="field">
-              Latitude
-              <input type="text" inputMode="decimal" placeholder="1.3546" value={lat} onChange={(event) => setLat(event.target.value)} />
+              خط العرض
+              <input type="text" inputMode="decimal" placeholder="27.5114" value={lat} onChange={(event) => setLat(event.target.value)} />
             </label>
             <label className="field">
-              Longitude
-              <input type="text" inputMode="decimal" placeholder="103.7764" value={lng} onChange={(event) => setLng(event.target.value)} />
+              خط الطول
+              <input type="text" inputMode="decimal" placeholder="41.7208" value={lng} onChange={(event) => setLng(event.target.value)} />
             </label>
           </div>
           <button type="button" className="add-place-locate" disabled={locating} onClick={useMyLocation}>
-            {locating ? 'Locating…' : 'Use my location'}
+            {locating ? 'جارٍ تحديد الموقع…' : 'استخدام موقعي'}
           </button>
           <div className="add-place-coords">
             <label className="field">
-              Height gain (m, optional)
-              <input type="text" inputMode="decimal" placeholder="Climbed from the usual start" value={gainM} onChange={(event) => setGainM(event.target.value)} />
+              مقدار الصعود (م، اختياري)
+              <input type="text" inputMode="decimal" placeholder="من نقطة البداية المعتادة" value={gainM} onChange={(event) => setGainM(event.target.value)} />
             </label>
             <label className="field">
-              Summit elevation (m, optional)
-              <input type="text" inputMode="decimal" placeholder="Above sea level" value={summitM} onChange={(event) => setSummitM(event.target.value)} />
+              ارتفاع القمة (م، اختياري)
+              <input type="text" inputMode="decimal" placeholder="الارتفاع عن سطح البحر" value={summitM} onChange={(event) => setSummitM(event.target.value)} />
             </label>
           </div>
           <label className="field">
-            Source for the numbers
+            مصدر الأرقام
             <textarea
               className="review-comment"
               rows={2}
               maxLength={400}
-              placeholder="A link, a survey or map reference, or how you measured it"
+              placeholder="رابط أو مرجع مساحي أو خريطة، أو طريقة القياس"
               value={source}
               onChange={(event) => setSource(event.target.value)}
             />
           </label>
           <label className="field">
-            Access notes (optional)
+            ملاحظات الوصول (اختياري)
             <textarea
               className="review-comment"
               rows={2}
               maxLength={400}
-              placeholder="Opening hours, gates, where to start"
+              placeholder="ساعات الزيارة والبوابات ومكان البداية"
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
             />
