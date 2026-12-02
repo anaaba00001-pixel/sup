@@ -48,14 +48,14 @@ function RoutesListInner({ routes, bounds, selectedSlug, onSelect, onHover, onIm
       <header className="results-head">
         <div>
           <h2>
-            {rows.length} route{rows.length === 1 ? '' : 's'}
-            {ranking ? ` ${ranking.title}` : showingAll ? ' everywhere' : ' in this area'}
+            {rows.length} مسار
+            {ranking ? ` · ${ranking.title}` : showingAll ? ' في كل المناطق' : ' في هذه المنطقة'}
           </h2>
           {showingAll && (
             <p className="results-sub">
-              None cross the map right now.{' '}
+              لا تمر مسارات ضمن حدود الخريطة الحالية.{' '}
               <button type="button" className="linkish" onClick={() => onShowAll(routes)}>
-                Zoom to all routes
+                عرض جميع المسارات
               </button>
             </p>
           )}
@@ -104,7 +104,7 @@ function RoutesListInner({ routes, bounds, selectedSlug, onSelect, onHover, onIm
                     <ActivityTag activity={routeActivity(route)} />
                   </span>
                   <span className="result-card-meta">
-                    {[region, route.loop ? 'Loop' : 'Point to point', route.source === 'local' ? 'On this device' : null]
+                    {[region, route.loop ? 'دائري' : 'من نقطة إلى نقطة', route.source === 'local' ? 'على هذا الجهاز' : null]
                       .filter(Boolean)
                       .join(' · ')}
                     {route.downloads !== undefined && (

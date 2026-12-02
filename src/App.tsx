@@ -251,7 +251,7 @@ function MapApp() {
   const [peakLooked, setPeakLooked] = useState<string | null>(null);
   const [filters, setFilters] = useState<VenueFilters>(NO_FILTERS);
   const [mode, setMode] = useState<BrowseMode>(() =>
-    window.location.hash === '#routes' || routeSlugFromHash(window.location.hash) || sessionStorage.getItem('hillgpx:mode') === 'routes' ? 'routes' : 'climbs',
+    window.location.hash === '#routes' || routeSlugFromHash(window.location.hash) ? 'routes' : 'climbs',
   );
   const [routeFilters, setRouteFilters] = useState<RouteFilters>(NO_ROUTE_FILTERS);
   const [selectedRouteSlug, setSelectedRouteSlug] = useState<string | null>(null);
@@ -352,10 +352,6 @@ function MapApp() {
     window.addEventListener('hashchange', syncDetail);
     return () => window.removeEventListener('hashchange', syncDetail);
   }, []);
-
-  useEffect(() => {
-    sessionStorage.setItem('hillgpx:mode', mode);
-  }, [mode]);
 
   // Hearted world summits are kept loaded so "Saved" shows them wherever the map is.
   const [savedPeaks, setSavedPeaks] = useState<Venue[]>(NO_VENUES);
@@ -472,7 +468,7 @@ function MapApp() {
   const areaName = viewport ? regionOf((viewport.west + viewport.east) / 2, (viewport.south + viewport.north) / 2) : null;
   const mapHeading = mode === 'routes'
     ? (areaName ? `المسارات في ${areaName}` : 'المسارات على الخريطة')
-    : (areaName ? `الجبال في ${areaName}` : 'المسارات على الخريطة');
+    : (areaName ? `الأماكن في ${areaName}` : 'الأماكن على الخريطة');
   // The tab names the place, the open route, or else the map; while a place
   // link is still loading it keeps the default.
   usePageTitle(

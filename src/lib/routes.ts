@@ -12,12 +12,12 @@ export type RouteCategory = 'all' | RouteActivity | 'saved' | 'device';
 
 /** Same number of slots as the climbs bar, so switching modes does not shift the icons. */
 export const ROUTE_CATEGORIES: { id: RouteCategory; label: string; shortLabel: string }[] = [
-  { id: 'all', label: 'All routes', shortLabel: 'All' },
-  { id: 'run', label: 'Road runs', shortLabel: 'Run' },
-  { id: 'trail', label: 'Trails', shortLabel: 'Trail' },
-  { id: 'cycle', label: 'Cycling', shortLabel: 'Cycle' },
-  { id: 'saved', label: 'Saved', shortLabel: 'Saved' },
-  { id: 'device', label: 'On this device', shortLabel: 'Device' },
+  { id: 'all', label: 'جميع المسارات', shortLabel: 'الكل' },
+  { id: 'run', label: 'جري الطرق', shortLabel: 'جري' },
+  { id: 'trail', label: 'مسارات جبلية', shortLabel: 'جبلي' },
+  { id: 'cycle', label: 'دراجات', shortLabel: 'دراجات' },
+  { id: 'saved', label: 'المحفوظة', shortLabel: 'محفوظة' },
+  { id: 'device', label: 'على هذا الجهاز', shortLabel: 'الجهاز' },
 ];
 
 export interface RouteFilters {

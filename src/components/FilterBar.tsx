@@ -224,7 +224,7 @@ function CategoryBarInner({
           <ClimbCategories {...climbProps} />
         ) : (
           <>
-            <div className="categories" role="tablist" aria-label="Route type">
+            <div className="categories" role="tablist" aria-label="نوع المسار">
               {ROUTE_CATEGORIES.map((category) => {
                 if (hiddenRouteCategory(category.id)) return null;
                 const active = routeFilters.category === category.id;
@@ -252,13 +252,13 @@ function CategoryBarInner({
               onClick={() => setRouteModalOpen(true)}
             >
               <SlidersIcon />
-              <span className="filter-open-label">Filters</span>
+              <span className="filter-open-label">تصفية</span>
               {routeFilterCount > 0 && <span className="filter-badge">{routeFilterCount}</span>}
             </button>
             {routeModalOpen && (
               <RouteFilterModal
                 routes={routePool}
-                scope={routePool === routes ? 'everywhere' : 'in this area'}
+                scope={routePool === routes ? 'في كل المناطق' : 'في هذه المنطقة'}
                 filters={routeFilters}
                 onChange={onRouteFiltersChange}
                 onClose={() => setRouteModalOpen(false)}
@@ -297,8 +297,8 @@ function CategoryButton({
       type="button"
       role="tab"
       aria-selected={active}
-      aria-label={unavailable ? `${label} (none in this area)` : label}
-      title={unavailable ? `${label}: none in this area. Move the map to find some.` : undefined}
+      aria-label={unavailable ? `${label} (لا توجد نتائج في هذه المنطقة)` : label}
+      title={unavailable ? `${label}: حرّك الخريطة للعثور على نتائج.` : undefined}
       className={`category${active ? ' on' : ''}`}
       disabled={unavailable}
       onClick={onClick}
@@ -321,7 +321,7 @@ function RouteFilterModal({
 }: {
   routes: Route[];
   /** Which routes the counts and bars cover, matching the list's heading. */
-  scope: 'in this area' | 'everywhere';
+  scope: 'في هذه المنطقة' | 'في كل المناطق';
   filters: RouteFilters;
   onChange: (filters: RouteFilters) => void;
   onClose: () => void;
@@ -385,7 +385,7 @@ function RouteFilterModal({
         <header className="filter-modal-head">
           <h2 id="route-filter-title">تصفية المسارات</h2>
           <p className="filter-modal-scope">المسارات {scope}</p>
-          <button type="button" className="filter-modal-close" aria-label="Close filters" onClick={close}>
+          <button type="button" className="filter-modal-close" aria-label="إغلاق التصفية" onClick={close}>
             <CloseIcon />
           </button>
         </header>
@@ -398,8 +398,8 @@ function RouteFilterModal({
               min={filters.minDistanceM}
               max={filters.maxDistanceM}
               kind={distanceK}
-              minLabel="Minimum distance"
-              maxLabel="Maximum distance"
+              minLabel="أقل مسافة"
+              maxLabel="أكبر مسافة"
               onChange={(minDistanceM, maxDistanceM) => onChange({ ...filters, minDistanceM, maxDistanceM })}
             />
           </section>
@@ -411,8 +411,8 @@ function RouteFilterModal({
               min={filters.minGainM}
               max={filters.maxGainM}
               kind={gainK}
-              minLabel="Minimum elevation gain"
-              maxLabel="Maximum elevation gain"
+              minLabel="أقل مقدار صعود"
+              maxLabel="أكبر مقدار صعود"
               onChange={(minGainM, maxGainM) => onChange({ ...filters, minGainM, maxGainM })}
             />
           </section>
@@ -424,8 +424,8 @@ function RouteFilterModal({
               min={filters.minDurationS == null ? null : filters.minDurationS / DURATION_UNIT_S}
               max={filters.maxDurationS == null ? null : filters.maxDurationS / DURATION_UNIT_S}
               kind={durationKind}
-              minLabel="Minimum estimated time"
-              maxLabel="Maximum estimated time"
+              minLabel="أقل وقت تقديري"
+              maxLabel="أكبر وقت تقديري"
               onChange={(min, max) =>
                 onChange({
                   ...filters,
