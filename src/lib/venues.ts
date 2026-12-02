@@ -98,7 +98,7 @@ export const DATA_BASE = `${import.meta.env.BASE_URL}data`;
  * path; world-summit photos are Wikimedia Commons links stored as full URLs.
  */
 export function photoSrc(photo: VenuePhoto): string {
-  if (/^(?:https?:\/\/|data:)/.test(photo.file)) return photo.file;
+  if (/^(?:https?:\/\/|data:|\/)/.test(photo.file)) return photo.file;
   return `${import.meta.env.BASE_URL}${photo.file}`;
 }
 

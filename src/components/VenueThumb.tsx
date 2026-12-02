@@ -46,7 +46,7 @@ export function VenueThumb({ venue, rounded = true, index = 0 }: { venue: Venue;
     );
   }
 
-  return <span className={`card-thumb placeholder${rounded ? '' : ' square'}`} role="img" aria-label={`لا تتوفر صورة لـ ${venue.name}`}><img src={`${import.meta.env.BASE_URL}brand/missing-place.png`} alt="" loading="lazy" decoding="async" /></span>;
+  return <span className={`card-thumb placeholder${rounded ? '' : ' square'}`} role="img" aria-label={`لا تتوفر صورة لـ ${venue.name}`}><img src="/brand/missing-place.png" alt="" loading="lazy" decoding="async" /></span>;
 }
 
 const MAX_DOTS = 5;
@@ -84,7 +84,7 @@ export function CardPhotoNav({ count, index, onIndex, name }: { count: number; i
  * type icon for blocks and stairs.
  */
 export function PlaceArt({ venue }: { venue: Venue }) {
-  return <span className="place-art" role="img" aria-label={`لا تتوفر صورة لـ ${venue.name}`} style={{ backgroundImage: `url(${import.meta.env.BASE_URL}brand/missing-place.png)`, backgroundSize: 'cover', backgroundPosition: 'center' }} />;
+  return <span className="place-art" role="img" aria-label={`لا تتوفر صورة لـ ${venue.name}`} style={{ backgroundImage: 'url(/brand/missing-place.png)', backgroundSize: 'cover', backgroundPosition: 'center' }} />;
 }
 
 /** Attribution line required wherever a published photo is shown. */

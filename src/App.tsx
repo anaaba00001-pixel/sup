@@ -470,7 +470,9 @@ function MapApp() {
   // What the map is showing, named by the country at its centre (the coarse
   // boxes in regions.ts); where there is none it says "on the map".
   const areaName = viewport ? regionOf((viewport.west + viewport.east) / 2, (viewport.south + viewport.north) / 2) : null;
-  const mapHeading = `${mode === 'routes' ? 'Routes' : 'Climbs'} ${areaName ? `in ${areaName}` : 'on the map'}`;
+  const mapHeading = mode === 'routes'
+    ? (areaName ? `المسارات في ${areaName}` : 'المسارات على الخريطة')
+    : (areaName ? `الجبال في ${areaName}` : 'المسارات على الخريطة');
   // The tab names the place, the open route, or else the map; while a place
   // link is still loading it keeps the default.
   usePageTitle(

@@ -14,7 +14,7 @@ export function Wordmark({ size = 28, href = '#' }: { size?: number; href?: stri
   const { t } = useTranslation();
   return (
     <a className="wordmark" href={href} aria-label={t('navigation.home')}>
-      <img className="wordmark-logo" src={`${import.meta.env.BASE_URL}brand/hail-trails-logo.png`} alt="" style={{ width: size + 14, height: size + 14 }} />
+      <img className="wordmark-logo" src="/brand/hail-trails-logo.png" alt="" style={{ width: size + 14, height: size + 14 }} />
       <span className="wordmark-text">{t('app.name')}</span>
     </a>
   );
@@ -96,7 +96,7 @@ export function SiteFooter({ openSourcePill = false }: { openSourcePill?: boolea
         </div>
         <div className="site-footer-base">
           {openSourcePill && <OpenSourceInline />}
-          <span>© hillGPX · Code MIT · Routes and reviews CC BY 4.0 · Photos CC BY-SA 4.0</span>
+          <span>© مسارات حائل · الكود بترخيص MIT · المسارات والمراجعات CC BY 4.0 · الصور CC BY-SA 4.0</span>
           <span className="site-footer-credits">
             Data: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>,{' '}
             <a href="https://www.geonames.org" target="_blank" rel="noreferrer">GeoNames</a>,{' '}

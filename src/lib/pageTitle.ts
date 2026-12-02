@@ -5,7 +5,7 @@ const DEFAULT_TITLE = typeof document === 'undefined' ? '' : document.title;
 
 /** "Bukit Timah Hill · hillGPX": the page's own name, then the site's. */
 export function pageTitle(label: string): string {
-  return `${label} · hillGPX`;
+  return `${label} · مسارات حائل`;
 }
 
 /**

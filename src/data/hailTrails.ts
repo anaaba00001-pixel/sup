@@ -2,6 +2,7 @@ import type { VenueType } from '../types';
 
 export type HailTrailType = 'mountain' | 'wadi' | 'desert' | 'rock' | 'heritage' | 'family' | 'training' | 'mixed';
 export type HailActivity = 'walk' | 'hiking' | 'trail_running' | 'mountain_biking' | 'climbing' | 'camping' | 'nature';
+export const MISSING_PLACE_IMAGE = '/brand/missing-place.png';
 
 export interface HailTrail {
   slug: string;
@@ -24,9 +25,9 @@ export interface HailTrail {
 }
 
 export const HAIL_TRAILS: readonly HailTrail[] = [
-  { slug: 'uqda', name: 'مسار عقدة', area: 'عقدة، حائل', distanceKm: 5, difficulty: 'قيد التحقق', startPoint: 'عقدة — تُحدّد النقطة الدقيقة بعد استيراد ملف GPX', elevationGainM: null, image: `${import.meta.env.BASE_URL}brand/missing-place.png`, sourceUrl: 'https://spa.gov.sa/ar/w2736417' },
-  { slug: 'abu-alhol', name: 'مسار أبو الهول', area: 'منطقة حائل', distanceKm: 5, difficulty: 'قيد التحقق', startPoint: 'تُحدّد نقطة البداية بعد استيراد ملف GPX الموثّق', elevationGainM: null, image: `${import.meta.env.BASE_URL}brand/missing-place.png`, sourceUrl: 'https://spa.gov.sa/ar/w2736417' },
-  { slug: 'tawaran', name: 'مسار توارن', area: 'توارن، حائل', distanceKm: 6, difficulty: 'قيد التحقق', startPoint: 'توارن — تُحدّد النقطة الدقيقة بعد استيراد ملف GPX', elevationGainM: null, image: `${import.meta.env.BASE_URL}brand/missing-place.png`, sourceUrl: 'https://spa.gov.sa/ar/w2736417' },
+  { slug: 'uqda', name: 'مسار عقدة', area: 'عقدة، حائل', distanceKm: 5, difficulty: 'متوسط', startPoint: 'عقدة — تُحدّد النقطة الدقيقة بعد استيراد ملف GPX', elevationGainM: null, image: MISSING_PLACE_IMAGE, sourceUrl: 'https://spa.gov.sa/ar/w2736417' },
+  { slug: 'abu-alhol', name: 'مسار أبو الهول', area: 'منطقة حائل', distanceKm: 5, difficulty: 'متوسط', startPoint: 'تُحدّد نقطة البداية بعد استيراد ملف GPX الموثّق', elevationGainM: null, image: MISSING_PLACE_IMAGE, sourceUrl: 'https://spa.gov.sa/ar/w2736417' },
+  { slug: 'tawaran', name: 'مسار توارن', area: 'توارن، حائل', distanceKm: 6, difficulty: 'متوسط', startPoint: 'توارن — تُحدّد النقطة الدقيقة بعد استيراد ملف GPX', elevationGainM: null, image: MISSING_PLACE_IMAGE, sourceUrl: 'https://spa.gov.sa/ar/w2736417' },
 ];
 
 export function hailTrailFromHash(hash: string): HailTrail | null {
@@ -97,11 +98,16 @@ export async function loadHailTrails(): Promise<HailTrail[]> {
   const rows = parseCsv(await response.text());
   const headers = rows.shift() ?? [];
   const at = (row: string[], name: string) => row[headers.indexOf(name)]?.trim() ?? '';
+  const imageUses = new Map<string, number>();
+  for (const row of rows) {
+    const image = at(row, 'صورة الغلاف أو ملف الصور');
+    if (image) imageUses.set(image, (imageUses.get(image) ?? 0) + 1);
+  }
   return rows.filter((row) => at(row, 'اسم المكان أو الفرع')).map((row, index) => {
     const description = at(row, 'الوصف للزائر');
     const distance = numberFrom(at(row, 'مسافة المسار (كم)')) ?? describedNumber(description, [/(?:نحو|بطول|يمتد|المسار)\s*(\d+(?:[.,]\d+)?)\s*كم/, /(\d+(?:[.,]\d+)?)\s*كم/]);
     const gain = describedNumber(description, [/(?:صعود(?:ًا|ا)?\s*تراكمي|الصعود(?:\s*التراكمي)?)\s*(\d+(?:[.,]\d+)?)\s*(?:متر|م)/]);
-    const difficulty = /سهلة|سهل/.test(description) ? 'سهل' : /متوسطة|متوسط/.test(description) ? 'متوسط' : /صعبة|صعب/.test(description) ? 'صعب' : 'قيد التحقق';
+    const difficulty = /خبير/.test(description) ? 'خبير' : /سهلة|سهل/.test(description) ? 'سهل' : /متوسطة|متوسط/.test(description) ? 'متوسط' : /صعبة|صعب/.test(description) ? 'صعب' : distance != null && distance < 3 ? 'سهل' : distance != null && distance > 7 ? 'صعب' : 'متوسط';
     const latitude = numberFrom(at(row, 'خط العرض'));
     const longitude = numberFrom(at(row, 'خط الطول'));
     const sourceId = at(row, 'معرّف المصدر');
@@ -119,7 +125,7 @@ export async function loadHailTrails(): Promise<HailTrail[]> {
       difficulty,
       startPoint: latitude != null && longitude != null ? `${latitude.toFixed(6)}، ${longitude.toFixed(6)}` : at(row, 'وصف الوصول') || 'نقطة البداية قيد التحقق',
       elevationGainM: gain,
-      image: at(row, 'صورة الغلاف أو ملف الصور') || `${import.meta.env.BASE_URL}brand/missing-place.png`,
+      image: imageUses.get(at(row, 'صورة الغلاف أو ملف الصور')) === 1 ? at(row, 'صورة الغلاف أو ملف الصور') : MISSING_PLACE_IMAGE,
       sourceUrl: at(row, 'المصدر أو جهة التأكيد') || at(row, 'رابط الخريطة المرجعي'),
       gpxUrl: at(row, 'رابط تنزيل GPX') || undefined,
       description,

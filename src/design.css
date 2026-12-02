@@ -9357,9 +9357,10 @@ html:has(.ac) {
 .hail-trail-card { overflow: hidden; border: 1px solid rgba(20,45,35,.13); border-radius: 20px; background: #fff; box-shadow: 0 12px 34px rgba(30,45,37,.08); }
 .hail-trail-card img { display: block; width: 100%; aspect-ratio: 5 / 3; object-fit: cover; }
 .hail-trail-card-body { padding: 20px; }
+.hail-load-more { display: flex; justify-content: center; margin-block: 28px; }
 .hail-trail-card h2 { margin: 6px 0 16px; font-size: 1.45rem; }
 .hail-trail-card h2 a, .hail-card-link, .hail-back { color: inherit; }
-.hail-trail-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 18px; }
+.hail-trail-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 18px; }
 .hail-trail-facts div, .hail-detail-list div { padding: 12px; border-radius: 12px; background: #f3f5f1; }
 .hail-trail-facts dt, .hail-detail-list dt { font-size: .8rem; color: #68736b; }
 .hail-trail-facts dd, .hail-detail-list dd { margin: 4px 0 0; font-weight: 800; }
@@ -9370,4 +9371,11 @@ html:has(.ac) {
 .hail-detail-body { max-width: 720px; margin: auto; }
 .hail-detail-list { display: grid; gap: 10px; margin: 20px 0; }
 .hail-gpx-pending { align-self: center; padding: 10px 14px; color: #68736b; }
-@media (max-width: 760px) { .hail-trail-grid { grid-template-columns: 1fr; } .hail-catalog-main { padding-block-start: 28px; } }
+@media (max-width: 760px) {
+  .hail-trail-grid { grid-template-columns: 1fr; gap: 16px; }
+  .hail-catalog-main { padding-block-start: 24px; }
+  .hail-trail-card-body { padding: 16px; }
+  .hail-trail-card h2 { margin-block: 4px 12px; font-size: 1.3rem; }
+  .hail-trail-facts { gap: 6px; }
+  .hail-trail-facts div { padding: 9px 7px; }
+}

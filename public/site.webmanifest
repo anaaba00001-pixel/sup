@@ -1,7 +1,7 @@
 {
-  "name": "hillGPX",
-  "short_name": "hillGPX",
-  "description": "Hills, stairs and tall blocks to climb, with community GPX routes and honest elevation.",
+  "name": "مسارات حائل",
+  "short_name": "مسارات حائل",
+  "description": "مسارات حائل على الخريطة مع معلومات المسافة والصعوبة وملفات GPX المتاحة.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
