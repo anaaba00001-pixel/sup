@@ -16,6 +16,7 @@ import {
   type MapMouseEvent,
   type MapMovementEvent,
   type Offset,
+  type SymbolLayerSpecification,
 } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Route, RoutePoint, Venue } from '../types';
@@ -243,20 +244,27 @@ function safePadding(map: MlMap, padding: Padding): Padding {
 const startedMaps = new WeakSet<MlMap>();
 
 /** Preserve each style's label expression so switching languages is reversible. */
-const originalTextFields = new WeakMap<MlMap, Map<string, unknown>>();
+type MapTextField = NonNullable<
+  NonNullable<SymbolLayerSpecification['layout']>['text-field']
+>;
+
+const originalTextFields = new WeakMap<MlMap, Map<string, MapTextField>>();
 
 function localizeMapLabels(map: MlMap): void {
-  const originals = originalTextFields.get(map) ?? new Map<string, unknown>();
+  const originals = originalTextFields.get(map) ?? new Map<string, MapTextField>();
   originalTextFields.set(map, originals);
   const arabic = !i18n.resolvedLanguage?.startsWith('en');
 
   for (const layer of map.getStyle().layers ?? []) {
     if (layer.type !== 'symbol') continue;
-    const current = map.getLayoutProperty(layer.id, 'text-field');
+
+    const current = layer.layout?.['text-field'];
     if (current == null) continue;
+
     if (!originals.has(layer.id)) originals.set(layer.id, current);
     const original = originals.get(layer.id);
     if (original == null) continue;
+
     map.setLayoutProperty(
       layer.id,
       'text-field',
