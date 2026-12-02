@@ -1039,9 +1039,14 @@ function MapApp() {
           }}
           mode={mode}
           onModeChange={(next) => {
+            if (next === 'routes') {
+              window.location.hash = '#trails';
+              return;
+            }
+
             setMode(next);
             setSelectedSlug(null);
-            if (next === 'climbs') selectRoute(null);
+            selectRoute(null);
           }}
           routes={allRoutes}
           routeFilters={routeFilters}
