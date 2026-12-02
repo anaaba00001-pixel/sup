@@ -67,7 +67,9 @@ const numberFrom = (value: string | undefined) => {
   return Number.isFinite(parsed) ? parsed : null;
 };
 
-const has = (text: string, pattern: RegExp) => pattern.test(text);
+function has(text: string, pattern: RegExp): boolean {
+  return pattern.test(text);
+}
 
 function classifyTrail(text: string): Pick<HailTrail, 'placeType' | 'trailType' | 'activities'> {
   const heritage = has(text, /حاتم|زبيدة|نقوش|أثري|تراث|تاريخي/);
