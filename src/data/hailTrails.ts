@@ -2,6 +2,7 @@ import type { VenueType } from '../types';
 
 export type HailTrailType = 'mountain' | 'wadi' | 'desert' | 'rock' | 'heritage' | 'family' | 'training' | 'mixed';
 export type HailActivity = 'walk' | 'hiking' | 'trail_running' | 'mountain_biking' | 'climbing' | 'camping' | 'nature';
+export type HailDifficulty = 'سهل' | 'متوسط' | 'صعب' | 'خبير' | 'قيد التحقق';
 export const MISSING_PLACE_IMAGE = '/brand/missing-place.png';
 
 export interface HailTrail {
@@ -9,7 +10,7 @@ export interface HailTrail {
   name: string;
   area: string;
   distanceKm: number;
-  difficulty: string;
+  difficulty: HailDifficulty;
   startPoint: string;
   elevationGainM: number | null;
   image: string;
@@ -24,11 +25,16 @@ export interface HailTrail {
   activities?: HailActivity[];
 }
 
-export const HAIL_TRAILS: readonly HailTrail[] = [
+const FEATURED_HAIL_TRAILS = [
   { slug: 'uqda', name: 'مسار عقدة', area: 'عقدة، حائل', distanceKm: 5, difficulty: 'متوسط', startPoint: 'عقدة — تُحدّد النقطة الدقيقة بعد استيراد ملف GPX', elevationGainM: null, image: MISSING_PLACE_IMAGE, sourceUrl: 'https://spa.gov.sa/ar/w2736417' },
   { slug: 'abu-alhol', name: 'مسار أبو الهول', area: 'منطقة حائل', distanceKm: 5, difficulty: 'متوسط', startPoint: 'تُحدّد نقطة البداية بعد استيراد ملف GPX الموثّق', elevationGainM: null, image: MISSING_PLACE_IMAGE, sourceUrl: 'https://spa.gov.sa/ar/w2736417' },
   { slug: 'tawaran', name: 'مسار توارن', area: 'توارن، حائل', distanceKm: 6, difficulty: 'متوسط', startPoint: 'توارن — تُحدّد النقطة الدقيقة بعد استيراد ملف GPX', elevationGainM: null, image: MISSING_PLACE_IMAGE, sourceUrl: 'https://spa.gov.sa/ar/w2736417' },
-];
+] satisfies Omit<HailTrail, 'placeType' | 'trailType' | 'activities'>[];
+
+export const HAIL_TRAILS: readonly HailTrail[] = FEATURED_HAIL_TRAILS.map((trail) => ({
+  ...classifyTrail(trail.name),
+  ...trail,
+}));
 
 export function hailTrailFromHash(hash: string): HailTrail | null {
   if (!hash.startsWith('#trail/')) return null;
@@ -107,7 +113,7 @@ export async function loadHailTrails(): Promise<HailTrail[]> {
     const description = at(row, 'الوصف للزائر');
     const distance = numberFrom(at(row, 'مسافة المسار (كم)')) ?? describedNumber(description, [/(?:نحو|بطول|يمتد|المسار)\s*(\d+(?:[.,]\d+)?)\s*كم/, /(\d+(?:[.,]\d+)?)\s*كم/]);
     const gain = describedNumber(description, [/(?:صعود(?:ًا|ا)?\s*تراكمي|الصعود(?:\s*التراكمي)?)\s*(\d+(?:[.,]\d+)?)\s*(?:متر|م)/]);
-    const difficulty = /خبير/.test(description) ? 'خبير' : /سهلة|سهل/.test(description) ? 'سهل' : /متوسطة|متوسط/.test(description) ? 'متوسط' : /صعبة|صعب/.test(description) ? 'صعب' : distance != null && distance < 3 ? 'سهل' : distance != null && distance > 7 ? 'صعب' : 'متوسط';
+    const difficulty: HailDifficulty = /خبير/.test(description) ? 'خبير' : /سهلة|سهل/.test(description) ? 'سهل' : /متوسطة|متوسط/.test(description) ? 'متوسط' : /صعبة|صعب/.test(description) ? 'صعب' : 'قيد التحقق';
     const latitude = numberFrom(at(row, 'خط العرض'));
     const longitude = numberFrom(at(row, 'خط الطول'));
     const sourceId = at(row, 'معرّف المصدر');
