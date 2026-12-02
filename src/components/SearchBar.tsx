@@ -25,6 +25,7 @@ import { LocateIcon, SearchIcon } from './icons';
 import { SearchHint } from './SearchHint';
 import { track } from '../lib/analytics';
 import { HAIL_BOUNDS, pointInHail } from '../lib/cityScope';
+import { loadHailTrails, type HailTrail } from '../data/hailTrails';
 
 interface SearchBarProps {
   /** Every loaded venue, whatever the filters and wherever the map is. */
@@ -271,6 +272,12 @@ export function SearchBar({ venues, routes = [], onPick, onPickRoute = openRoute
   const rootRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const units = useUnits();
+  const [hailTrails, setHailTrails] = useState<HailTrail[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    void loadHailTrails().then((items) => { if (!cancelled) setHailTrails(items); }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, []);
   const places = usePlaces();
   const notable = useNotablePeaks();
   // What is loaded (on screen) plus the world's best-known summits, so a
@@ -316,6 +323,10 @@ export function SearchBar({ venues, routes = [], onPick, onPickRoute = openRoute
   const placeHits = useMemo(() => matchPlaces(places, plain), [places, plain]);
   const routeHits = useMemo(() => matchRoutes(routes, plain), [routes, plain]);
   const routeRows = useMemo(() => routeHits.hits.slice(0, MAX_ROUTES), [routeHits]);
+  const hailTrailRows = useMemo(() => {
+    if (plain.length < 2) return [];
+    return hailTrails.filter((trail) => fold(`${trail.name} ${trail.area} ${trail.description ?? ''}`).includes(plain)).slice(0, MAX_ROUTES);
+  }, [hailTrails, plain]);
   const placeRows = useMemo(
     () => [...(placeHits.exact ? [placeHits.exact] : []), ...placeHits.prefix, ...placeHits.inner].slice(0, MAX_PLACES),
     [placeHits],
@@ -363,6 +374,10 @@ export function SearchBar({ venues, routes = [], onPick, onPickRoute = openRoute
 
   const pickRoute = (slug: string) => {
     onPickRoute(slug);
+    reset();
+  };
+  const pickHailTrail = (slug: string) => {
+    window.location.hash = `#trail/${encodeURIComponent(slug)}`;
     reset();
   };
 
@@ -437,6 +452,7 @@ export function SearchBar({ venues, routes = [], onPick, onPickRoute = openRoute
       return;
     }
     track('search', query.trim());
+    if (hailTrailRows.length > 0) return pickHailTrail(hailTrailRows[0].slug);
     if (placeHits.exact) return pickPlace(placeHits.exact);
     if (routeHits.exact) return pickRoute(routeHits.exact.slug);
     if (areaHits.length > 0) return pickArea(areaHits[0]);
@@ -453,14 +469,14 @@ export function SearchBar({ venues, routes = [], onPick, onPickRoute = openRoute
     geocode(query.trim());
   };
 
-  const hasLocal = routeRows.length > 0 || areaHits.length > 0 || results.length > 0 || placeRows.length > 0;
+  const hasLocal = hailTrailRows.length > 0 || routeRows.length > 0 || areaHits.length > 0 || results.length > 0 || placeRows.length > 0;
   const suggesting = query.trim() === '' && lookup.state === 'idle' && suggestions.length > 0;
   const status =
     lookup.state === 'searching' ? (
-      <p className="small muted results-head" role="status">Looking up “{lookup.query}”…</p>
+      <p className="small muted results-head" role="status">جارٍ البحث عن «{lookup.query}»…</p>
     ) : lookup.state === 'missing' ? (
       <p className="small muted results-head" role="status">
-        Could not find “{lookup.query}”. Try a hill, a town or a country.
+        لم نعثر على «{lookup.query}». جرّب اسم مكان أو مسار في حائل.
       </p>
     ) : normalised.length >= 2 && !hasLocal ? (
       <p className="small muted results-head">اضغط «بحث» للبحث عن «{query.trim()}» على الخريطة.</p>
@@ -488,7 +504,8 @@ export function SearchBar({ venues, routes = [], onPick, onPickRoute = openRoute
             ref={inputRef}
             type="search"
             value={query}
-            aria-label="ابحث عن دول أو تلال أو مسارات أو مبانٍ أو شوارع"
+            aria-label="ابحث عن مكان أو مسار في حائل"
+            placeholder="ابحث عن مكان أو مسار في حائل"
             autoComplete="off"
             onFocus={() => setOpen(true)}
             onChange={(e) => {
@@ -524,11 +541,17 @@ export function SearchBar({ venues, routes = [], onPick, onPickRoute = openRoute
                 <span className="result-meta small muted">{place.meta}</span>
               </button>
             ))}
+            {hailTrailRows.map((trail) => (
+              <button type="button" key={`ht:${trail.slug}`} className="result-row" onClick={() => pickHailTrail(trail.slug)}>
+                <span className="result-name">{trail.name}</span>
+                <span className="result-meta small muted">مسار محلي · {trail.area}</span>
+              </button>
+            ))}
             {routeRows.map((route) => (
               <button type="button" key={`r:${route.slug}`} className="result-row" onClick={() => pickRoute(route.slug)}>
                 <span className="result-name">{route.name}</span>
                 <span className="result-meta small muted">
-                  Route · {units.distance(route.distanceM)}
+                  مسار · {units.distance(route.distanceM)}
                   {route.elevationAvailable !== false && ` · ${units.height(route.gainM)} ${HEIGHT_LABEL.gain}`}
                 </span>
               </button>
@@ -536,7 +559,7 @@ export function SearchBar({ venues, routes = [], onPick, onPickRoute = openRoute
             {areaHits.map((area) => (
               <button type="button" key={area.code} className="result-row area-row" onClick={() => pickArea(area)}>
                 <span className="result-name">{area.name}</span>
-                <span className="result-meta small muted">Area · {area.venueCount} places mapped</span>
+                <span className="result-meta small muted">منطقة · {area.venueCount.toLocaleString('ar-SA')} مكانًا</span>
               </button>
             ))}
             {results.map((venue) => {

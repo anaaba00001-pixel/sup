@@ -36,6 +36,23 @@ const ACTIVITY_LABEL: Record<HailActivity, string> = {
 const ACTIVITIES = Object.keys(ACTIVITY_LABEL) as HailActivity[];
 const DIFFICULTIES: HailDifficulty[] = ['سهل', 'متوسط', 'صعب', 'خبير', 'قيد التحقق'];
 
+function placeKey(name: string): string {
+  return name
+    .replace(/^مسار\s+/, '')
+    .replace(/\s*[–—-]\s*جبل السمراء.*$/, '')
+    .trim()
+    .toLocaleLowerCase('ar');
+}
+
+function sourceLabel(url: string): string {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, '');
+    return host.includes('wikiloc') ? 'Wikiloc' : host.includes('spa.gov') ? 'وكالة الأنباء السعودية' : host;
+  } catch {
+    return 'المصدر المرفق';
+  }
+}
+
 export function HailTrails() {
   const [trails, setTrails] = useState<readonly HailTrail[]>(HAIL_TRAILS);
   const [loadError, setLoadError] = useState(false);
@@ -48,12 +65,18 @@ export function HailTrails() {
   const [duration, setDuration] = useState<RangeFilter>('all');
   const [gain, setGain] = useState<RangeFilter>('all');
   const [availability, setAvailability] = useState<'all' | 'photo' | 'gpx' | 'start'>('all');
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const syncHash = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', syncHash);
+    return () => window.removeEventListener('hashchange', syncHash);
+  }, []);
   useEffect(() => {
     let cancelled = false;
     void loadHailTrails().then((rows) => { if (!cancelled) setTrails(rows); }).catch(() => { if (!cancelled) setLoadError(true); });
     return () => { cancelled = true; };
   }, []);
-  const selectedSlug = window.location.hash.startsWith('#trail/') ? decodeURIComponent(window.location.hash.slice('#trail/'.length)) : null;
+  const selectedSlug = hash.startsWith('#trail/') ? decodeURIComponent(hash.slice('#trail/'.length)) : null;
   const selected = selectedSlug ? trails.find((trail) => trail.slug === selectedSlug) ?? null : null;
   const visibleTrails = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase('ar');
@@ -80,6 +103,15 @@ export function HailTrails() {
   }, [activity, availability, difficulty, distance, duration, gain, placeGroup, query, trails]);
   useEffect(() => setVisibleCount(TRAILS_PAGE_SIZE), [activity, availability, difficulty, distance, duration, gain, placeGroup, query]);
   const shownTrails = visibleTrails.slice(0, visibleCount);
+  const groupedTrails = useMemo(() => {
+    const groups = new Map<string, HailTrail[]>();
+    for (const trail of shownTrails) {
+      const key = placeKey(trail.name);
+      groups.set(key, [...(groups.get(key) ?? []), trail]);
+    }
+    return [...groups.values()].map((recordings) => ({ trail: recordings[0], recordings }));
+  }, [shownTrails]);
+  const selectedRecordings = selected ? trails.filter((trail) => placeKey(trail.name) === placeKey(selected.name)) : [];
   return (
     <div className="home hail-catalog">
       <SiteHeader sticky />
@@ -87,7 +119,7 @@ export function HailTrails() {
         {selected ? (
           <article className="hail-trail-detail">
             <a className="hail-back" href="#trails">العودة إلى جميع المسارات</a>
-            <img src={selected.image} alt={`مشهد توضيحي لـ ${selected.name}`} onError={(event) => { if (!event.currentTarget.src.endsWith(MISSING_PLACE_IMAGE)) event.currentTarget.src = MISSING_PLACE_IMAGE; }} />
+            <div className="hail-detail-image"><img src={selected.image} alt={selected.image === MISSING_PLACE_IMAGE ? `صورة توضيحية لـ ${selected.name}` : selected.name} onError={(event) => { if (!event.currentTarget.src.endsWith(MISSING_PLACE_IMAGE)) event.currentTarget.src = MISSING_PLACE_IMAGE; }} />{selected.image === MISSING_PLACE_IMAGE && <span className="illustrative-badge">صورة توضيحية</span>}</div>
             <div className="hail-detail-body">
               <p className="hail-eyebrow">{selected.area}</p><h1>{selected.name}</h1>
               {selected.description && <p>{selected.description}</p>}
@@ -97,6 +129,7 @@ export function HailTrails() {
                 <div><dt>مقدار الصعود</dt><dd>{selected.elevationGainM == null ? 'قيد التحقق من ملف المسار' : `${selected.elevationGainM.toLocaleString('ar-SA')} م`}</dd></div>
                 {selected.durationMinutes != null && <div><dt>المدة</dt><dd>{selected.durationMinutes.toLocaleString('ar-SA')} دقيقة</dd></div>}
               </dl>
+              {selectedRecordings.length > 1 && <section className="hail-recordings"><h2>تسجيلات هذا المكان</h2><p>تُعرض التسجيلات منفصلة، ولا يُدمج ملفا GPX إلا بعد مقارنة المسار والنقاط الأصلية.</p>{selectedRecordings.map((recording) => <article key={recording.slug}><strong>{recording.distanceKm > 0 ? `${recording.distanceKm.toLocaleString('ar-SA')} كم` : 'مسافة غير موثقة'}</strong><span>{sourceLabel(recording.sourceUrl)} · البداية: {recording.startPoint} · {recording.trailType ? TRAIL_TYPE_LABEL[recording.trailType] : 'نوع المسار قيد التحقق'}</span><a href={`#trail/${recording.slug}`}>عرض التسجيل</a></article>)}</section>}
               <div className="hail-detail-actions">
                 {selected.gpxUrl ? <a className="btn btn-dark" href={selected.gpxUrl} download>تنزيل GPX</a> : <span className="hail-gpx-pending">ملف GPX غير متوفر حاليًا</span>}
                 <a className="btn btn-light" href={selected.sourceUrl} target="_blank" rel="noreferrer">عرض المصدر الرسمي</a>
@@ -108,7 +141,7 @@ export function HailTrails() {
             <header className="hail-catalog-heading">
               <p className="hail-eyebrow">دليل محلي يعمل من دون إذن الموقع</p><h1>مسارات الهايكنق في حائل</h1>
               <p>{trails.length.toLocaleString('ar-SA')} مسارًا مراجعًا يمكنك تصفحها محليًا، ثم افتح الخريطة فقط عندما تحتاجها.</p>
-              <div className="hail-catalog-actions"><a className="btn btn-light" href="#map">عرض الخريطة</a><button className="btn btn-light" type="button" onClick={() => openMapWith({ kind: 'near-me' })}>بالقرب مني</button></div>
+              <div className="hail-catalog-actions"><a className="btn btn-light" href="#map">المسارات على الخريطة</a><button className="btn btn-light" type="button" onClick={() => openMapWith({ kind: 'near-me' })}>بالقرب مني</button></div>
               <label className="hail-trail-search"><span>ابحث في المسارات</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="مثال: عقدة أو توارن" /></label>
               <div className="hail-place-groups" aria-label="تصنيف المكان">
                 {PLACE_GROUPS.map((group) => <button key={group.id} type="button" className={placeGroup === group.id ? 'on' : ''} onClick={() => setPlaceGroup(group.id)}>{group.label}</button>)}
@@ -127,9 +160,9 @@ export function HailTrails() {
             </header>
             {loadError && <p className="hail-verification-note" role="alert">تعذّر تحميل الملف الكامل؛ تُعرض المسارات الأساسية مؤقتًا.</p>}
             <section className="hail-trail-grid" aria-label="قائمة مسارات حائل">
-              {shownTrails.map((trail) => <article className="hail-trail-card" key={trail.slug}>
-                <a href={`#trail/${trail.slug}`}><img src={trail.image} alt={trail.name} onError={(event) => { if (!event.currentTarget.src.endsWith(MISSING_PLACE_IMAGE)) event.currentTarget.src = MISSING_PLACE_IMAGE; }} /></a>
-                <div className="hail-trail-card-body"><p className="hail-eyebrow">{trail.area}</p><h2><a href={`#trail/${trail.slug}`}>{trail.name}</a></h2>{trail.trailType && <p className="hail-trail-type">{TRAIL_TYPE_LABEL[trail.trailType]}</p>}<TrailFacts distanceKm={trail.distanceKm} difficulty={trail.difficulty} elevationGainM={trail.elevationGainM} /><a className="hail-card-link" href={`#trail/${trail.slug}`}>عرض التفاصيل</a></div>
+              {groupedTrails.map(({ trail, recordings }) => <article className="hail-trail-card" key={placeKey(trail.name)}>
+                <a className="hail-card-image" href={`#trail/${trail.slug}`}><img src={trail.image} alt={trail.image === MISSING_PLACE_IMAGE ? `صورة توضيحية لـ ${trail.name}` : trail.name} onError={(event) => { if (!event.currentTarget.src.endsWith(MISSING_PLACE_IMAGE)) event.currentTarget.src = MISSING_PLACE_IMAGE; }} />{trail.image === MISSING_PLACE_IMAGE && <span className="illustrative-badge">صورة توضيحية</span>}</a>
+                <div className="hail-trail-card-body"><p className="hail-eyebrow">{trail.area}</p><h2><a href={`#trail/${trail.slug}`}>{trail.name}</a></h2>{trail.trailType && <p className="hail-trail-type">{TRAIL_TYPE_LABEL[trail.trailType]}</p>}<TrailFacts distanceKm={trail.distanceKm} difficulty={trail.difficulty} elevationGainM={trail.elevationGainM} />{recordings.length > 1 && <p className="hail-recording-count">{recordings.length.toLocaleString('ar-SA')} تسجيلات مستقلة لهذا المكان</p>}<a className="hail-card-link" href={`#trail/${trail.slug}`}>عرض التفاصيل</a></div>
               </article>)}
             </section>
             {visibleCount < visibleTrails.length && <div className="hail-load-more"><button className="btn btn-light" type="button" onClick={() => setVisibleCount((count) => count + TRAILS_PAGE_SIZE)}>تحميل المزيد</button></div>}

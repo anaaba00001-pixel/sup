@@ -71,7 +71,7 @@ export function SiteFooter({ openSourcePill = false }: { openSourcePill?: boolea
           <div>
             <h3>{t('navigation.explore')}</h3>
             <a href="#map">{t('navigation.map')}</a>
-            <a href="#routes">{t('navigation.routes')}</a>
+            <a href="#trails">{t('navigation.routes')}</a>
             <button type="button" className="site-footer-link" aria-haspopup="dialog" onClick={() => setCoverageOpen(true)}>
               {t('navigation.coverage')}
             </button>

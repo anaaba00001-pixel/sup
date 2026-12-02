@@ -100,6 +100,7 @@ function ResultCard({
           {routeCount > 0 && ` · ${t('venue.routeCount', { count: formatNumber(routeCount) })}`}
         </span>
       </a>
+      <a className="google-maps-link" href={`https://www.google.com/maps/search/?api=1&query=${venue.lat},${venue.lng}`} target="_blank" rel="noreferrer">فتح في خرائط Google</a>
       <CardPhotoNav count={photoCount} index={photoIndex} onIndex={setPhotoIndex} name={venue.name} />
     </li>
   );

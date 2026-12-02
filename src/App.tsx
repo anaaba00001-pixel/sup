@@ -80,7 +80,7 @@ class MapFailureBoundary extends Component<{ children: ReactNode }, { failed: bo
   componentDidCatch(_error: Error, _info: ErrorInfo) { /* The list remains usable. */ }
   render() {
     return this.state.failed
-      ? <div className="map-error small" role="alert">تعذّر عرض الخريطة. يمكنك متابعة تصفّح المسارات.</div>
+      ? <div className="map-2d-fallback"><iframe title="خريطة حائل ثنائية الأبعاد" loading="lazy" src="https://www.google.com/maps?q=27.5114,41.7208&z=11&output=embed" /><p role="status">تُعرض خريطة ثنائية الأبعاد لأن الجهاز لا يدعم WebGL2.</p></div>
       : this.props.children;
   }
 }
@@ -1173,7 +1173,7 @@ function MapApp() {
               />}
             </Suspense></MapFailureBoundary>
 
-            {mapError && <div className="map-error small" role="alert">تعذّر عرض الخريطة. يمكنك متابعة تصفّح المسارات.</div>}
+            {mapError && <div className="map-2d-fallback map-2d-overlay"><iframe title="خريطة حائل ثنائية الأبعاد" loading="lazy" src="https://www.google.com/maps?q=27.5114,41.7208&z=11&output=embed" /><p role="status">تُعرض خريطة ثنائية الأبعاد لأن الجهاز لا يدعم WebGL2.</p></div>}
 
             {locateHint && (
               <LocateNote
