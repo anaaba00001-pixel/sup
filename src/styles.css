@@ -15,15 +15,15 @@
   --shadow-card: 0 6px 16px rgb(0 0 0 / 12%);
   --radius: 12px;
   --topbar-h: 64px;
-  --font-sans: 'Lateef', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --font-sans: 'Scheherazade New', 'Lateef', 'Segoe UI', Tahoma, system-ui, sans-serif;
   --font-quran: 'Amiri Quran', 'Amiri', serif;
 
   /* Type scale */
-  --t1: 13px;
-  --t2: 15px;
-  --t3: 17px;
-  --t4: 20px;
-  --t5: 26px;
+  --t1: 15px;
+  --t2: 18px;
+  --t3: 20px;
+  --t4: 23px;
+  --t5: 30px;
 
   /* Spacing scale — every margin and padding on the landing uses one of these */
   --s1: 8px;
@@ -54,7 +54,7 @@ body,
 body {
   background: var(--bg);
   color: var(--ink);
-  font: 18px/1.5 var(--font-sans);
+  font: 21px/1.5 var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -68,7 +68,7 @@ button {
 }
 
 .small {
-  font-size: 13px;
+  font-size: 15px;
 }
 .muted {
   color: var(--muted);
@@ -175,7 +175,7 @@ button {
 }
 
 .gpx-link {
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--ink);
   padding: 10px 12px;
@@ -256,7 +256,7 @@ button {
   color: #fff;
   border: none;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 8px 20px rgb(0 0 0 / 20%);
@@ -379,7 +379,7 @@ button {
   border-radius: 999px;
   background: #fff;
   color: var(--ink);
-  font: 600 14px/1 var(--font-sans);
+  font: 600 17px/1 var(--font-sans);
   border: 0;
   cursor: pointer;
   white-space: nowrap;
@@ -587,7 +587,7 @@ button {
 
 .photo-credit {
   margin: 0 0 var(--s2);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .card-summary {
@@ -650,7 +650,7 @@ button {
   color: var(--ink);
 }
 .card-height strong {
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 600;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
@@ -661,7 +661,7 @@ button {
 }
 
 .venue-card h2 {
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.02em;
   margin: 0 0 4px;
@@ -763,7 +763,7 @@ button {
 }
 
 .results-head h2 {
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 600;
   letter-spacing: -0.02em;
   margin: 0 0 24px;
@@ -879,7 +879,7 @@ button {
   border-radius: 999px;
   background: #fff;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   text-transform: none;
   letter-spacing: 0;
@@ -927,7 +927,7 @@ button {
 
 .result-card-name {
   font-weight: 600;
-  font-size: 16px;
+  font-size: 19px;
   line-height: 1.35;
   margin-top: 12px;
   /* Long block names must not push the card taller than its neighbours. */
@@ -938,13 +938,13 @@ button {
 }
 
 .result-card-meta {
-  font-size: 15px;
+  font-size: 18px;
   color: var(--muted);
   line-height: 1.5;
 }
 
 .result-card-gain {
-  font-size: 15px;
+  font-size: 18px;
   margin-top: 4px;
 }
 .result-card-gain strong {
@@ -1097,7 +1097,7 @@ button {
 .dropzone p {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
 }
 .dropzone-browse {
   height: 36px;
@@ -1113,7 +1113,7 @@ button {
 .gpx-save-error {
   margin: 0;
   color: var(--danger) !important;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .gpx-panel {
@@ -1142,7 +1142,7 @@ button {
   min-width: 0;
   margin: 0;
   overflow: hidden;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1159,7 +1159,7 @@ button {
   height: 36px;
   padding: 0 14px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
@@ -1203,7 +1203,7 @@ button {
   font-variant-numeric: tabular-nums;
 }
 .gpx-stat strong {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
 }
 .gpx-stat span,
@@ -1211,7 +1211,7 @@ button {
 .gpx-touches > span,
 .gpx-saved-note {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
 }
 .gpx-altitude-tag {
   padding: 3px 8px;
@@ -1226,7 +1226,7 @@ button {
   white-space: nowrap;
 }
 .gpx-touches > strong {
-  font-size: 13px;
+  font-size: 15px;
 }
 .gpx-touches button {
   display: inline-flex;
@@ -1238,7 +1238,7 @@ button {
   border-radius: 999px;
   background: var(--bg-raised);
   color: var(--ink);
-  font: 600 13px/1.2 var(--font-sans);
+  font: 600 15px/1.2 var(--font-sans);
   cursor: pointer;
 }
 .gpx-touches button:hover {
@@ -1282,7 +1282,7 @@ button {
   border-radius: 6px;
   background: var(--ink);
   color: #fff;
-  font-size: 12px;
+  font-size: 14px;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -1295,14 +1295,14 @@ button {
   flex-direction: column;
   justify-content: space-between;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .profile-axis {
   display: flex;
   justify-content: space-between;
   margin: 2px 0 8px 34px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 @media (min-width: 900px) {
@@ -1520,7 +1520,7 @@ button {
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 8px 12px;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 /* ─── Filter chips ────────────────────────────────────────────────────── */
@@ -1582,7 +1582,7 @@ button {
   border: 1px solid var(--border);
   border-radius: 999px;
   background: #fff;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -1616,7 +1616,7 @@ button {
   border-radius: 999px;
   background: var(--ink);
   color: #ffffff;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1;
 }
 
@@ -1677,7 +1677,7 @@ button {
   border: 1.5px solid var(--border);
   border-radius: 12px;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--ink);
   text-align: center;
 }
@@ -1843,7 +1843,7 @@ button {
   display: grid;
   place-items: center;
   color: var(--ink);
-  font: 400 25px/1 var(--font-sans);
+  font: 400 29px/1 var(--font-sans);
   pointer-events: none;
 }
 .maplibregl-ctrl-zoom-in::after { content: '+'; }
@@ -1900,7 +1900,7 @@ button {
   padding: 0 5px;
   background-image: none !important;
   color: var(--ink);
-  font: 700 12px/1 var(--font-sans);
+  font: 700 14px/1 var(--font-sans);
 }
 .maplibregl-ctrl-group.map-satellite-ctrl button[aria-pressed='true'] {
   background: var(--accent) !important;
@@ -2126,7 +2126,7 @@ button {
   border-radius: 12px;
   background: var(--surface);
   font: inherit;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--ink);
   white-space: nowrap;
@@ -2271,7 +2271,7 @@ button {
 }
 
 .range-field-label {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -2285,7 +2285,7 @@ button {
   background: transparent;
   text-align: center;
   font: inherit;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 600;
   color: var(--ink);
 }
@@ -2543,7 +2543,7 @@ button {
 
 .training-panel-head h1 {
   margin: 0;
-  font-size: 20px;
+  font-size: 23px;
   font-weight: 700;
 }
 
@@ -2578,7 +2578,7 @@ button {
   align-items: center;
   gap: 8px;
   margin: 0 0 16px;
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 700;
 }
 
@@ -2701,7 +2701,7 @@ button {
 }
 
 .training-chart-value {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -2709,7 +2709,7 @@ button {
 }
 
 .training-chart-label {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -2846,7 +2846,7 @@ button {
 .venue-detail-title-row { margin-bottom: 20px; }
 .venue-detail-title-row h1 {
   margin: 0;
-  font-size: 26px;
+  font-size: 30px;
   line-height: 1.2;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -2869,7 +2869,7 @@ button {
   border: none;
   border-radius: 8px;
   background: none;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
@@ -2911,8 +2911,8 @@ button {
   background: #f7f7f7;
   text-align: center;
 }
-.venue-detail-empty-photo strong { font-size: 16px; font-weight: 600; }
-.venue-detail-empty-photo p { margin: 0; color: var(--muted); font-size: 14px; }
+.venue-detail-empty-photo strong { font-size: 19px; font-weight: 600; }
+.venue-detail-empty-photo p { margin: 0; color: var(--muted); font-size: 17px; }
 
 .venue-detail-layout {
   display: grid;
@@ -2926,11 +2926,11 @@ button {
 .venue-detail-intro h2,
 .venue-detail-section h2 {
   margin: 0 0 10px;
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 600;
   line-height: 1.3;
 }
-.venue-detail-intro p { margin: 0; font-size: 16px; line-height: 1.5; }
+.venue-detail-intro p { margin: 0; font-size: 19px; line-height: 1.5; }
 .venue-detail-section p { margin: 0 0 8px; line-height: 1.55; }
 .venue-about-copy.clamped {
   display: -webkit-box;
@@ -2942,7 +2942,7 @@ button {
   padding: 4px 0;
   border: none;
   background: none;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
@@ -2951,26 +2951,26 @@ button {
 .venue-route-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .venue-route-card { min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: 12px; }
 .venue-route-profile { overflow: hidden; margin-bottom: 12px; padding: 8px; border-radius: 12px; background: var(--bg-raised); }
-.venue-route-card h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
-.venue-route-card > p { margin: 0 0 6px; color: var(--muted); font-size: 13px; }
-.local-route-tag { color: var(--muted); font-size: 12px; }
+.venue-route-card h3 { margin: 0 0 4px; font-size: 19px; font-weight: 600; }
+.venue-route-card > p { margin: 0 0 6px; color: var(--muted); font-size: 15px; }
+.local-route-tag { color: var(--muted); font-size: 14px; }
 .venue-route-actions { flex-wrap: wrap; margin-top: 10px; }
-.venue-no-routes { color: var(--muted) !important; font-size: 14px; }
+.venue-no-routes { color: var(--muted) !important; font-size: 17px; }
 
 .venue-section-heading { margin-bottom: 16px; }
 .venue-section-heading h2 { margin: 0; }
-.venue-section-heading span { color: var(--muted); font-size: 14px; }
+.venue-section-heading span { color: var(--muted); font-size: 17px; }
 .nearby-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .nearby-card { display: flex; min-width: 0; flex-direction: column; gap: 4px; color: var(--ink); text-decoration: none; }
 .nearby-card .card-thumb { width: 100%; aspect-ratio: 20 / 15; margin-bottom: 5px; border-radius: 12px; }
 .nearby-card .card-thumb img { width: 100%; height: 100%; object-fit: cover; }
-.nearby-card strong { overflow: hidden; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.nearby-card > span { color: var(--muted); font-size: 13px; line-height: 1.35; }
+.nearby-card strong { overflow: hidden; font-size: 18px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.nearby-card > span { color: var(--muted); font-size: 15px; line-height: 1.35; }
 
 .mini-map,
 .mini-map-fallback { width: 100%; height: 380px; overflow: hidden; border-radius: 12px; background: var(--bg-raised); }
 .venue-location-section { border-bottom: none; }
-.venue-location-line { margin: 12px 0 2px !important; color: var(--muted) !important; font-size: 14px; }
+.venue-location-line { margin: 12px 0 2px !important; color: var(--muted) !important; font-size: 17px; }
 .venue-open-map { padding-left: 0; }
 
 .venue-detail-side { position: sticky; top: 24px; padding-top: 32px; }
@@ -2981,9 +2981,9 @@ button {
   box-shadow: 0 6px 16px rgb(0 0 0 / 12%);
   background: #fff;
 }
-.venue-actions-height { margin: 0; font-size: 16px; }
-.venue-actions-height strong { font-size: 22px; font-weight: 600; }
-.venue-actions-source { margin: 5px 0 18px; color: var(--muted); font-size: 13px; }
+.venue-actions-height { margin: 0; font-size: 19px; }
+.venue-actions-height strong { font-size: 26px; font-weight: 600; }
+.venue-actions-source { margin: 5px 0 18px; color: var(--muted); font-size: 15px; }
 .venue-primary-action,
 .venue-download-action {
   display: inline-flex;
@@ -2994,7 +2994,7 @@ button {
   height: 48px;
   margin-top: 10px;
   border-radius: 8px;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
@@ -3004,7 +3004,7 @@ button {
 .venue-download-action { border: 1px solid var(--ink); background: #fff; }
 .venue-download-action:hover { background: var(--bg-raised); }
 .venue-card-actions { justify-content: space-around; margin-top: 10px; }
-.venue-report { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 20px 0 24px; color: var(--ink); font-size: 13px; text-decoration: underline; }
+.venue-report { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 20px 0 24px; color: var(--ink); font-size: 15px; text-decoration: underline; }
 .venue-mobile-bar,
 .venue-mobile-secondary-actions { display: none; }
 
@@ -3012,7 +3012,7 @@ button {
   .venue-detail-topbar { padding: 0 16px; }
   .venue-detail-content { padding: 20px 16px 120px; }
   .venue-detail-title-row { align-items: flex-start; }
-  .venue-detail-title-row h1 { min-width: 0; font-size: 24px; }
+  .venue-detail-title-row h1 { min-width: 0; font-size: 28px; }
   .venue-detail-title-actions { flex: none; flex-wrap: nowrap; justify-content: flex-end; }
   .venue-detail-title-actions button {
     justify-content: center;
@@ -3046,7 +3046,7 @@ button {
     border-radius: 999px;
     background: #fff;
     color: var(--ink);
-    font: 600 13px/1 var(--font-sans);
+    font: 600 15px/1 var(--font-sans);
     text-decoration: none;
   }
   .venue-route-grid { grid-template-columns: minmax(0, 1fr); }
@@ -3065,9 +3065,9 @@ button {
     background: #fff;
     border-top: 1px solid var(--border);
   }
-  .venue-mobile-bar p { margin: 0; font-size: 14px; }
-  .venue-mobile-bar strong { display: block; font-size: 18px; }
-  .venue-mobile-bar button { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 20px; border: none; border-radius: 8px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 600; }
+  .venue-mobile-bar p { margin: 0; font-size: 17px; }
+  .venue-mobile-bar strong { display: block; font-size: 21px; }
+  .venue-mobile-bar button { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 20px; border: none; border-radius: 8px; background: var(--accent); color: #fff; font-size: 18px; font-weight: 600; }
 }
 /* Arabic is the primary interface language. Maps and charts retain their
    coordinate direction while surrounding controls follow RTL. */
