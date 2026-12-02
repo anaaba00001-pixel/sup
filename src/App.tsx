@@ -39,7 +39,7 @@ import { haversineM } from './lib/elevation';
 import type { Route, RoutePoint, Venue } from './types';
 import { ListIcon, MapIcon } from './components/icons';
 import { LocateNote } from './components/LocateNote';
-import { loadLocalRoutes, saveLocalRoutes } from './lib/localRoutes';
+import { loadLocalRoutes } from './lib/localRoutes';
 import { logSession } from './lib/training';
 import { TrainingPanel } from './components/TrainingPanel';
 import { AccountPage } from './components/AccountPage';
@@ -217,7 +217,7 @@ function MapApp() {
   const [detailSlug, setDetailSlug] = useState(detailSlugFromHash);
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
   const favorites = useSavedPlaces();
-  const [localRoutes, setLocalRoutes] = useState<Route[]>(loadLocalRoutes);
+  const [localRoutes] = useState<Route[]>(loadLocalRoutes);
   const [droppedGpx, setDroppedGpx] = useState<LoadedGpx | null>(null);
   const [gpxHoverIndex, setGpxHoverIndex] = useState<number | null>(null);
   // The kept range of the dropped track while it is being trimmed: null means
@@ -295,7 +295,7 @@ function MapApp() {
     if (window.location.hash === '#import') history.replaceState(null, '', '#map');
   }, []);
 
-  // "Upload GPX" on a venue page opens the dialog over that page (openImportHere).
+  // Other upload entry points can open the GPX dialog without changing pages.
   useEffect(() => {
     const open = () => setGpxOpen(true);
     window.addEventListener(IMPORT_EVENT, open);
@@ -613,16 +613,6 @@ function MapApp() {
   const openImport = useCallback(() => {
     setGpxOpen(true);
   }, []);
-
-  const removeLocalRoute = useCallback(
-    (slug: string) => {
-      const next = localRoutes.filter((route) => route.slug !== slug);
-      saveLocalRoutes(next);
-      setLocalRoutes(next);
-      setActiveRouteSlug((current) => (current === slug ? null : current));
-    },
-    [localRoutes],
-  );
 
   // Photos and hazards pinned along the open route, shown in the panel and as map pins.
   const [routePhotosState, setRoutePhotosState] = useState<{ slug: string; photos: RoutePhoto[] } | null>(null);
@@ -1253,7 +1243,6 @@ function MapApp() {
             isFavorite={favorites.has(detailVenue.slug)}
             onToggleFavorite={() => toggleFavorite(detailVenue.slug)}
             allVenues={allVenues}
-            onRemoveLocalRoute={removeLocalRoute}
           />
         )}
 

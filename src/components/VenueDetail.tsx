@@ -15,9 +15,8 @@ import {
   venuePhotos,
 } from '../lib/venues';
 import { useUnits } from './UnitsContext';
-import { ElevationProfile } from './ElevationProfile';
 import { PlaceArt, VenueThumb } from './VenueThumb';
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, DownloadIcon, HeartIcon, MapIcon, StarIcon, UploadIcon } from './icons';
+import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, HeartIcon, MapIcon, StarIcon } from './icons';
 import { FlagIcon, LinkIcon, PlusIcon, ReportModal } from './ReportModal';
 import { useReveal } from './useReveal';
 import { SiteFooter, SiteHeader } from './SiteChrome';
@@ -25,12 +24,10 @@ import { SEARCH_OPENS_MAP, SearchBar, SiteSearch } from './SearchBar';
 import { RatingLabel } from './ResultsList';
 import { ReviewCard, StarPicker } from './ReviewCard';
 import { directionsUrl, venueConditions, type Conditions } from '../lib/conditions';
-import { downloadRoute } from './VenueCard';
-import { RouteThumb } from './RouteThumb';
 import { Modal } from './Modal';
 import { FadeImage } from './FadeImage';
 import { OpenSourceBadge } from './OpenSourceNotice';
-import { openImportHere, requestReport, requestReviewReport } from '../lib/contribute';
+import { requestReport, requestReviewReport } from '../lib/contribute';
 import {
   type CommunityPhoto,
   type Review,
@@ -45,8 +42,6 @@ import { useAuthUser } from '../lib/auth';
 import { CreditChips } from './CreditChips';
 import { regionOf } from '../lib/regions';
 import { lockPageScroll } from '../lib/dom';
-import { routeHasElevation } from '../lib/routes';
-import { ACTIVITY_LABEL, routeActivity } from '../lib/routeAnalysis';
 import { isWorldPeakSlug, loadPeakPhotos } from '../lib/worldPeaks';
 import { commonsPhotos, generatedDescription, wikiSummary, type GeneratedDescription, type WikiSummary } from '../lib/wiki';
 
@@ -677,24 +672,11 @@ interface VenueDetailProps {
   headerCenter?: ReactNode;
   isFavorite: boolean;
   onToggleFavorite: () => void;
-  onRemoveLocalRoute: (slug: string) => void;
 }
 
 
 function CameraGlyph({ size = 34 }: { size?: number }) {
   return <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M3 7h4l1.5-2h7L17 7h4v12H3V7Z" /><circle cx="12" cy="13" r="4" /></svg>;
-}
-
-/** A trace between two points: the empty-routes icon, in the same stroke style as the others. */
-function RouteGlyph() {
-  return (
-    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="6" cy="18" r="2.2" />
-      <path d="M18 3.5c-1.9 0-3.4 1.5-3.4 3.3 0 2.4 3.4 5.7 3.4 5.7s3.4-3.3 3.4-5.7c0-1.8-1.5-3.3-3.4-3.3z" />
-      <circle cx="18" cy="6.8" r="1" />
-      <path d="M8.2 18H15a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h1.5" />
-    </svg>
-  );
 }
 
 /**
@@ -747,7 +729,6 @@ function VenueDetailInner({
   headerCenter,
   isFavorite,
   onToggleFavorite,
-  onRemoveLocalRoute,
 }: VenueDetailProps) {
   const units = useUnits();
   const [copied, setCopied] = useState(false);
@@ -932,57 +913,6 @@ function VenueDetailInner({
                     ? <>From <a href={wiki.url} target="_blank" rel="noreferrer">Wikipedia</a>, CC BY-SA</>
                     : 'Know this place? Add a review below and it shapes this description.'}
               </p>
-            </section>
-
-            <section className="venue-detail-section venue-routes-section">
-              <h2>Routes that pass here</h2>
-              {routes.length > 0 ? (
-                  <div className="venue-route-grid">
-                    {routes.map((route) => (
-                      <article className="venue-route-card" key={route.slug} tabIndex={0} aria-label={route.name}>
-                        <RouteThumb route={route} />
-                        <div className="venue-route-tools">
-                          <button type="button" className="venue-route-tool" aria-label="Show on map" data-tip="Show on map" onClick={() => onShowOnMap(route.slug)}>
-                            <MapIcon size={15} />
-                          </button>
-                          <button type="button" className="venue-route-tool" aria-label="Download GPX" data-tip="Download GPX" onClick={() => downloadRoute(route)}>
-                            <DownloadIcon size={15} />
-                          </button>
-                          {route.source === 'local' && (
-                            <button type="button" className="venue-route-tool" aria-label="Remove from this device" data-tip="Remove" onClick={() => onRemoveLocalRoute(route.slug)}>
-                              <CloseIcon size={12} />
-                            </button>
-                          )}
-                        </div>
-                        <div className="venue-route-caption">
-                          <h3>{route.name}</h3>
-                          <p>
-                            {ACTIVITY_LABEL[routeActivity(route)]} · {units.distance(route.distanceM)}
-                            {route.source === 'local' ? ' · on this device' : ''}
-                          </p>
-                        </div>
-                        {/* Hover (or focus, or a tap on touch screens) lifts the details over the map. */}
-                        <div className="venue-route-details">
-                          <dl>
-                            <div><dt>Distance</dt><dd>{units.distance(route.distanceM)}</dd></div>
-                            <div><dt>EG</dt><dd>{routeHasElevation(route) ? units.height(route.gainM) : '—'}</dd></div>
-                            <div><dt>EL</dt><dd>{routeHasElevation(route) ? units.height(route.lossM) : '—'}</dd></div>
-                          </dl>
-                          {routeHasElevation(route) && <ElevationProfile points={route.coordinates} height={44} />}
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-              ) : (
-                <div className="venue-empty">
-                  <span className="venue-empty-icon" aria-hidden="true"><RouteGlyph /></span>
-                  <div className="venue-empty-copy">
-                    <h3>No GPX here yet</h3>
-                    <p>Been up {venue.name}? Share the file from your watch or app and anyone can download it.</p>
-                  </div>
-                  <a className="btn btn-dark venue-empty-btn" href="#import" onClick={openImportHere}><UploadIcon size={15} />Upload GPX</a>
-                </div>
-              )}
             </section>
 
             <ReviewsSection venue={venue} reviews={reviews} rating={rating} initialRating={quickRating} sectionRef={reviewsRef} onPosted={(review) => setReviews((current) => [review, ...current])} />
