@@ -28,6 +28,7 @@ import { routeEstimateS } from '../lib/routeTime';
 import { DURATION_UNIT_S, distanceKind, durationKind, heightKind } from '../lib/rangeScale';
 import { ValueRange } from './ValueRange';
 import { VENUE_GLYPH_PATH } from '../lib/venueGlyphs';
+import { useTranslation } from 'react-i18next';
 
 export type BrowseMode = 'climbs' | 'routes';
 
@@ -431,6 +432,7 @@ function RouteFilterModal({
  * the dialog.
  */
 function ClimbCategories({ types, visibleVenues, filters, onChange, savedCount }: FilterBarProps) {
+  const { t } = useTranslation();
   const [modalOpen, setModalOpen] = useState(false);
   const openerRef = useRef<HTMLButtonElement>(null);
 
@@ -458,19 +460,19 @@ function ClimbCategories({ types, visibleVenues, filters, onChange, savedCount }
   }, [visibleVenues]);
 
   const categories: { id: ClimbCategory; label: string; shortLabel?: string }[] = [
-    { id: 'all', label: 'الكل', shortLabel: 'الكل' },
+    { id: 'all', label: t('venue.categories.all'), shortLabel: t('venue.categories.all') },
     ...types.map((type) => ({
       id: type as ClimbCategory,
-      label: type === 'hill' ? 'Hills & summits' : `${VENUE_TYPE_LABEL[type]}s`,
-      shortLabel: type === 'hill' ? 'Hills' : type === 'hdb_block' ? 'Blocks' : type === 'stairs' ? 'Stairs' : `${VENUE_TYPE_LABEL[type]}s`,
+      label: type === 'hill' ? t('venue.categories.hills') : t(`venue.types.${type}`),
+      shortLabel: type === 'hill' ? t('venue.kind.mountain') : t(`venue.kind.${type}`),
     })),
-    { id: 'photo', label: 'مع صور', shortLabel: 'صور' },
+    { id: 'photo', label: t('venue.categories.photo'), shortLabel: t('common.photos') },
     ...(savedCount > 0 || filters.savedOnly ? [{ id: 'liked' as const, label: `المحفوظة (${savedCount})`, shortLabel: 'محفوظة' }] : []),
   ];
 
   return (
     <>
-      <div className="categories" role="tablist" aria-label="Climb type">
+      <div className="categories" role="tablist" aria-label={t('venue.categories.climbType')}>
         {categories.map((category) => (
           <CategoryButton
             key={category.id}

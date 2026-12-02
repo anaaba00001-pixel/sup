@@ -7,6 +7,13 @@ export const VENUE_GLYPH_PATH: Record<VenueType, string> = {
   park: 'M7 14V9.8H4.9a3.2 3.2 0 0 1 .65-6.34A3.5 3.5 0 0 1 12 5.25a2.75 2.75 0 0 1-.9 5.34H9V14h3v1H4v-1h3Z',
   carpark: 'M3.1 4.5 4.4 2h7.2l1.3 2.5A2.5 2.5 0 0 1 15 7v5h-1v2h-2v-2H4v2H2v-2H1V7a2.5 2.5 0 0 1 2.1-2.5ZM4.8 4 4 5.5h8L11.2 4H4.8ZM3.5 7A1.5 1.5 0 1 0 5 8.5 1.5 1.5 0 0 0 3.5 7Zm9 0A1.5 1.5 0 1 0 14 8.5 1.5 1.5 0 0 0 12.5 7Z',
   bridge: 'M1 5h14v2h-1v7h-2v-2a4 4 0 0 0-8 0v2H2V7H1V5Zm3 2v1.25A5.9 5.9 0 0 1 8 6.7a5.9 5.9 0 0 1 4 1.55V7H4Z',
+  wadi: 'M1 4c3 0 3 4 6 4s3-4 8-4v2c-4 0-4 4-8 4S3 6 1 6V4Zm0 7c3 0 3 2 6 2s3-2 8-2v2c-4 0-4 2-8 2s-4-2-6-2v-2Z',
+  rock_formation: 'M2 14 4.5 6 8 2l3 4 3 8H2Zm4-2h5l-1.5-4-1.7 1.5L6 8v4Z',
+  cave: 'M1 14C1.5 6 5 2 8 2s6.5 4 7 12h-3c-.5-4-2-6-4-6s-3.5 2-4 6H1Z',
+  desert: 'M1 12c3-5 6-5 9-1 2-2 3-2 5-1v3H1v-1Zm0 3h14v1H1v-1Z',
+  heritage: 'M2 5 8 1l6 4v2H2V5Zm2 3h2v5H4V8Zm3 0h2v5H7V8Zm3 0h2v5h-2V8ZM2 14h12v2H2v-2Z',
+  viewpoint: 'M1 8s3-5 7-5 7 5-3 5-7 5-7-5-7-5Zm7 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
+  facility: 'M2 2h12v12H2V2Zm2 2v8h8V4H4Zm3 1h2v2h2v2H9v2H7V9H5V7h2V5Z',
 };
 
 export function glyphSvg(type: VenueType): string {

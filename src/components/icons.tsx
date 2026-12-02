@@ -227,6 +227,7 @@ export function EyeIcon({ size = 16 }: { size?: number }) {
 export function ChevronLeftIcon({ size = 16 }: { size?: number }) {
   return (
     <svg
+      className="directional-icon"
       width={size}
       height={size}
       viewBox="0 0 24 24"
@@ -398,6 +399,7 @@ export function UploadIcon({ size = 16 }: { size?: number }) {
 export function ChevronRightIcon({ size = 16 }: { size?: number }) {
   return (
     <svg
+      className="directional-icon"
       width={size}
       height={size}
       viewBox="0 0 24 24"
@@ -479,9 +481,10 @@ export function UserIcon({ size = 18 }: { size?: number }) {
 }
 
 /** Line icons for the account area: 1.8 px stroke, drawn on a 24 px grid. */
-function AccountLine({ size, children }: { size: number; children: ReactNode }) {
+function AccountLine({ size, children, className }: { size: number; children: ReactNode; className?: string }) {
   return (
     <svg
+      className={className}
       width={size}
       height={size}
       viewBox="0 0 24 24"
@@ -587,7 +590,7 @@ export function ArchiveIcon({ size = 20 }: { size?: number }) {
 
 export function ArrowLeftIcon({ size = 20 }: { size?: number }) {
   return (
-    <AccountLine size={size}>
+    <AccountLine size={size} className="directional-icon">
       <path d="M19 12H5" />
       <path d="M11 6l-6 6 6 6" />
     </AccountLine>

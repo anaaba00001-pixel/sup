@@ -188,7 +188,7 @@ async function fetchDataset(baseUrl: string): Promise<Dataset> {
     return [{
       slug: `hail-trail-${trail.slug}`,
       name: trail.name,
-      type: 'hill',
+      type: trail.placeType ?? 'hill',
       lat: trail.latitude,
       lng: trail.longitude,
       gainM: trail.elevationGainM,
@@ -340,6 +340,13 @@ export const VENUE_TYPE_LABEL: Record<VenueType, string> = {
   park: 'منتزه',
   carpark: 'موقف متعدد الطوابق',
   bridge: 'جسر علوي',
+  wadi: 'وادٍ أو شِعب',
+  rock_formation: 'تكوين صخري',
+  cave: 'كهف أو غار',
+  desert: 'نفود أو صحراء',
+  heritage: 'تراث أو آثار',
+  viewpoint: 'إطلالة',
+  facility: 'مرفق أو خدمة',
 };
 
 /**

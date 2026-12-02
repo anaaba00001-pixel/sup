@@ -1,4 +1,4 @@
-/* hillGPX — a full-screen map and listing interface with one mobile breakpoint. */
+﻿/* hillGPX — a full-screen map and listing interface with one mobile breakpoint. */
 
 :root {
   /* Light-first, the way the reference is: white ground, near-black text, one
@@ -15,7 +15,7 @@
   --shadow-card: 0 6px 16px rgb(0 0 0 / 12%);
   --radius: 12px;
   --topbar-h: 64px;
-  --font-sans: 'Scheherazade New', 'Lateef', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --font-sans: 'Tajawal', 'Scheherazade New', 'Segoe UI', Tahoma, system-ui, sans-serif;
   --font-quran: 'Amiri Quran', 'Amiri', serif;
 
   /* Type scale */
@@ -56,6 +56,12 @@ body {
   color: var(--ink);
   font: 21px/1.5 var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Only navigation arrows mirror in RTL; map, location and favourite icons do not. */
+[dir='rtl'] .directional-icon {
+  transform: scaleX(-1);
+  transform-origin: center;
 }
 
 a {
@@ -500,8 +506,8 @@ button {
   }
 
   .venue-card .card-title-row {
-    padding-right: 38px;
-    padding-left: 38px;
+    padding-inline-end: 38px;
+    padding-inline-start: 38px;
   }
 }
 
@@ -1257,7 +1263,7 @@ button {
 }
 .profile-chart {
   position: relative;
-  margin-left: 34px;
+  margin-inline-start: 34px;
 }
 .profile-guide {
   stroke: var(--ink);
@@ -1318,7 +1324,7 @@ button {
     position: relative;
     flex-wrap: wrap;
     gap: 10px;
-    padding-right: 40px;
+    padding-inline-end: 40px;
   }
 
   .gpx-panel-head h2 {
@@ -2305,8 +2311,8 @@ button {
   }
   .filter-modal-body,
   .filter-modal-foot {
-    padding-left: var(--s2);
-    padding-right: var(--s2);
+    padding-inline-start: var(--s2);
+    padding-inline-end: var(--s2);
   }
 }
 
@@ -2784,8 +2790,8 @@ button {
   .training-panel-head,
   .training-card {
     max-width: 720px;
-    margin-left: auto;
-    margin-right: auto;
+    margin-inline-start: auto;
+    margin-inline-end: auto;
   }
 
   .training-panel-head {
@@ -2815,7 +2821,7 @@ button {
   background: #fff;
   border-bottom: 1px solid var(--border);
 }
-.venue-detail-topbar .header-controls { margin-left: auto; }
+.venue-detail-topbar .header-controls { margin-inline-start: auto; }
 .venue-detail-back {
   display: inline-flex;
   align-items: center;
@@ -2971,7 +2977,7 @@ button {
 .mini-map-fallback { width: 100%; height: 380px; overflow: hidden; border-radius: 12px; background: var(--bg-raised); }
 .venue-location-section { border-bottom: none; }
 .venue-location-line { margin: 12px 0 2px !important; color: var(--muted) !important; font-size: 17px; }
-.venue-open-map { padding-left: 0; }
+.venue-open-map { padding-inline-start: 0; }
 
 .venue-detail-side { position: sticky; top: 24px; padding-top: 32px; }
 .venue-actions-card {

@@ -29,6 +29,7 @@ import { RoutePhotoModal } from './RoutePhotoModal';
 import { FlagIcon, ReportModal } from './ReportModal';
 import { RatingLabel } from './ResultsList';
 import { RouteReviews } from './RouteReviews';
+import { useTranslation } from 'react-i18next';
 
 /**
  * The route's name: it wraps onto up to two lines and never moves. If it is still too long it
@@ -427,6 +428,7 @@ function RouteEditForm({ route, venues, username, trim, onTrimChange, hoverIndex
  * only when the app itself moves the camera.
  */
 export function RoutePanel({ placement = 'map', onToggleDock, route, venuesBySlug, allRoutes, hoverIndex, onHoverIndex, onClose, folded = false, onUnfold, spotlightSlug, onShowVenue, onShowRoute, routePhotos, onFocusPhoto, onPhotoAdded, editing = false, editTrim = null, onEditTrimChange, onEditStart, onEditEnd }: RoutePanelProps) {
+  const { t } = useTranslation();
   const [adding, setAdding] = useState(false);
   const [reporting, setReporting] = useState(false);
   const sidebar = placement === 'sidebar';
@@ -566,9 +568,9 @@ export function RoutePanel({ placement = 'map', onToggleDock, route, venuesBySlu
       )}
       <div className="gpx-stats">
         {[
-          ['Distance', units.distance(route.distanceM)],
-          ['EG', hasElevation ? units.height(elevation.gainM) : unavailable],
-          ['EL', hasElevation ? units.height(elevation.lossM) : unavailable],
+          [t('route.distance'), units.distance(route.distanceM)],
+          [t('route.ascent'), hasElevation ? units.height(elevation.gainM) : unavailable],
+          [t('route.descent'), hasElevation ? units.height(elevation.lossM) : unavailable],
           // Community routes only: curated files have no counter.
           ...(route.downloads !== undefined ? [['Downloads', String(route.downloads)]] : []),
           ['Est. time', formatEstimate(estimate.minutes * 60)],
@@ -583,7 +585,7 @@ export function RoutePanel({ placement = 'map', onToggleDock, route, venuesBySlu
       {hasElevation ? (
         <ElevationProfile points={elevation.points} height={sidebar ? 132 : 72} hoverIndex={hoverIndex} onHoverIndex={onHoverIndex} />
       ) : (
-        <p className="route-elevation-unavailable">{elevation.pending ? 'Measuring elevation from terrain data…' : 'Elevation is unavailable for this route.'}</p>
+        <p className="route-elevation-unavailable">{elevation.pending ? t('route.measuringElevation') : t('route.elevationUnavailable')}</p>
       )}
 
       {endpoints && (
@@ -611,9 +613,9 @@ export function RoutePanel({ placement = 'map', onToggleDock, route, venuesBySlu
         <div className="route-more-inner">
           <div className="gpx-stats">
             {[
-              ['Highest', hasElevation ? units.height(maxM) : unavailable],
-              ['Lowest', hasElevation ? units.height(minM) : unavailable],
-              ['EG / km', hasElevation ? units.height(elevation.gainM / km) : unavailable],
+              [t('route.highest'), hasElevation ? units.height(maxM) : unavailable],
+              [t('route.lowest'), hasElevation ? units.height(minM) : unavailable],
+              [t('route.ascentPerKm'), hasElevation ? units.height(elevation.gainM / km) : unavailable],
             ].map(([label, value]) => (
               <div className="gpx-stat" key={label}>
                 <strong>{value}</strong>

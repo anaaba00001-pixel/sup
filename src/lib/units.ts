@@ -13,6 +13,8 @@
  * usual language-and-currency pair has nothing to offer.
  */
 
+import i18n from '../i18n';
+
 export type Units = 'metric' | 'imperial';
 
 export const M_TO_FT = 3.280839895;
@@ -61,18 +63,20 @@ export function saveUnits(units: Units): void {
  */
 export function formatHeight(metres: number, units: Units): string {
   return units === 'imperial'
-    ? `${Math.round(metres * M_TO_FT)} ft`
-    : `${Math.round(metres)} m`;
+    ? `${formatNumber(Math.round(metres * M_TO_FT))} ${i18n.t('units.foot')}`
+    : `${formatNumber(Math.round(metres))} ${i18n.t('units.metre')}`;
 }
 
 /** A search radius in whole kilometres or miles — "10 km", "6 mi". */
 export function formatRadius(metres: number, units: Units): string {
-  return units === 'imperial' ? `${Math.round(metres * M_TO_MI)} mi` : `${Math.round(metres / 1000)} km`;
+  return units === 'imperial'
+    ? `${formatNumber(Math.round(metres * M_TO_MI))} ${i18n.t('units.mile')}`
+    : `${formatNumber(Math.round(metres / 1000))} ${i18n.t('units.kilometre')}`;
 }
 
 /** A distance — feet and miles under imperial, metres and kilometres otherwise. */
 export function formatDistanceIn(metres: number, units: Units): string {
-  return distanceText(metres, units, (value) => value.toFixed(1));
+  return distanceText(metres, units, (value) => formatNumber(value, 1, 1));
 }
 
 /**
@@ -81,12 +85,22 @@ export function formatDistanceIn(metres: number, units: Units): string {
  * something stays ("2.5 km").
  */
 export function formatDistanceShort(metres: number, units: Units): string {
-  return distanceText(metres, units, (value) => String(Math.round(value * 10) / 10));
+  return distanceText(metres, units, (value) => formatNumber(value, 0, 1));
+}
+
+/** Arabic UI with the western digits commonly used in Saudi Arabia. */
+export function formatNumber(value: number, minimumFractionDigits = 0, maximumFractionDigits = 0): string {
+  const locale = i18n.resolvedLanguage?.startsWith('en') ? 'en-US' : 'ar-SA-u-nu-latn';
+  return new Intl.NumberFormat(locale, { minimumFractionDigits, maximumFractionDigits }).format(value);
 }
 
 function distanceText(metres: number, units: Units, large: (value: number) => string): string {
   if (units === 'imperial') {
-    return metres < FEET_BELOW_M ? `${Math.round(metres * M_TO_FT)} ft` : `${large(metres * M_TO_MI)} mi`;
+    return metres < FEET_BELOW_M
+      ? `${formatNumber(Math.round(metres * M_TO_FT))} ${i18n.t('units.foot')}`
+      : `${large(metres * M_TO_MI)} ${i18n.t('units.mile')}`;
   }
-  return metres < 1000 ? `${Math.round(metres)} m` : `${large(metres / 1000)} km`;
+  return metres < 1000
+    ? `${formatNumber(Math.round(metres))} ${i18n.t('units.metre')}`
+    : `${large(metres / 1000)} ${i18n.t('units.kilometre')}`;
 }

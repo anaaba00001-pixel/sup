@@ -1,3 +1,8 @@
+import type { VenueType } from '../types';
+
+export type HailTrailType = 'mountain' | 'wadi' | 'desert' | 'rock' | 'heritage' | 'family' | 'training' | 'mixed';
+export type HailActivity = 'walk' | 'hiking' | 'trail_running' | 'mountain_biking' | 'climbing' | 'camping' | 'nature';
+
 export interface HailTrail {
   slug: string;
   name: string;
@@ -13,6 +18,9 @@ export interface HailTrail {
   latitude?: number;
   longitude?: number;
   durationMinutes?: number;
+  placeType?: VenueType;
+  trailType?: HailTrailType;
+  activities?: HailActivity[];
 }
 
 export const HAIL_TRAILS: readonly HailTrail[] = [
@@ -52,6 +60,29 @@ const numberFrom = (value: string | undefined) => {
   return Number.isFinite(parsed) ? parsed : null;
 };
 
+const has = (text: string, pattern: RegExp) => pattern.test(text);
+
+function classifyTrail(text: string): Pick<HailTrail, 'placeType' | 'trailType' | 'activities'> {
+  const heritage = has(text, /حاتم|زبيدة|نقوش|أثري|تراث|تاريخي/);
+  const cave = has(text, /كهف|غار/);
+  const desert = has(text, /صحراء|نفود|رمل|رملي|كثبان|داكار/);
+  const wadi = has(text, /وادي|شعيب|شِعب|شعب|تلعة|سيل|شلال/);
+  const rock = has(text, /فوهة|بركان|صخر|صخري|جرف|حافة|دارة/);
+  const park = has(text, /منتزه|ممشى|حديقة/);
+  const viewpoint = has(text, /إطلالة|مطل/);
+  const environments = [desert, wadi, rock, cave].filter(Boolean).length;
+  const placeType: VenueType = heritage ? 'heritage' : cave ? 'cave' : desert ? 'desert' : wadi ? 'wadi' : rock ? 'rock_formation' : park ? 'park' : viewpoint ? 'viewpoint' : 'hill';
+  let trailType: HailTrailType = environments > 1 ? 'mixed' : heritage ? 'heritage' : desert ? 'desert' : wadi ? 'wadi' : rock || cave ? 'rock' : 'mountain';
+  if (has(text, /عائلي|قصير|ممشى/)) trailType = 'family';
+  if (has(text, /تدريب|شوط|اختبار|استطلاع/)) trailType = 'training';
+  const activities: HailActivity[] = ['walk', 'hiking', 'nature'];
+  if (has(text, /جري|شوط|تدريب/)) activities.push('trail_running');
+  if (has(text, /دراج/)) activities.push('mountain_biking');
+  if (has(text, /تسلق/)) activities.push('climbing');
+  if (has(text, /تخييم/)) activities.push('camping');
+  return { placeType, trailType, activities };
+}
+
 function describedNumber(description: string, patterns: RegExp[]): number | null {
   for (const pattern of patterns) {
     const match = description.match(pattern);
@@ -74,7 +105,13 @@ export async function loadHailTrails(): Promise<HailTrail[]> {
     const latitude = numberFrom(at(row, 'خط العرض'));
     const longitude = numberFrom(at(row, 'خط الطول'));
     const sourceId = at(row, 'معرّف المصدر');
+    const classification = classifyTrail([
+      at(row, 'اسم المكان أو الفرع'),
+      description,
+      at(row, 'التصنيف في المصدر'),
+    ].join(' '));
     return {
+      ...classification,
       slug: sourceId || `hail-trail-${index + 1}`,
       name: at(row, 'اسم المكان أو الفرع'),
       area: at(row, 'العنوان') || 'منطقة حائل',

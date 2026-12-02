@@ -48,6 +48,7 @@ import { SettingsPage } from './components/SettingsPage';
 import { parseAccountHash } from './lib/accountRoute';
 import { UnitsProvider, useUnits } from './components/UnitsContext';
 import { Modal } from './components/Modal';
+import { useTranslation } from 'react-i18next';
 import { SiteFooter, SiteHeader } from './components/SiteChrome';
 import { errorText, fetchCommunityRoutes, fetchRoutePhotos, type RoutePhoto } from './lib/api';
 import { findOverlaps } from './lib/routeAnalysis';
@@ -205,6 +206,7 @@ const NEARBY_ROUTES = 8;
 const PLACE_ROUTE_RADIUS_M = 10_000;
 
 function MapApp() {
+  const { t } = useTranslation();
   const [dataset, setDataset] = useState<Dataset | null>(null);
   const [elevationModel, setElevationModel] = useState<ElevationModel | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -1227,11 +1229,11 @@ function MapApp() {
           <button type="button" className="view-toggle" onClick={() => setListOpen((v) => !v)}>
             {listOpen ? (
               <>
-                Show map <MapIcon size={16} />
+                {t('common.showMap')} <MapIcon size={16} />
               </>
             ) : (
               <>
-                Show list <ListIcon size={16} />
+                {t('common.showList')} <ListIcon size={16} />
               </>
             )}
           </button>

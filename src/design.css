@@ -1,4 +1,4 @@
-/* hillGPX design layer.
+﻿/* hillGPX design layer.
  *
  * Loaded after styles.css. Holds the landing page, the shared button set, the
  * category bar, route visuals and every piece of motion, so the look of the
@@ -255,7 +255,7 @@
 }
 .home-search-what {
   flex: 1;
-  padding-right: 80px;
+  padding-inline-end: 80px;
 }
 .home-search-field:hover {
   background: #ebebeb;
@@ -445,8 +445,8 @@
     display: none;
   }
   .home-search-where {
-    padding-left: 24px;
-    padding-right: 72px;
+    padding-inline-start: 24px;
+    padding-inline-end: 72px;
   }
 }
 
@@ -1564,7 +1564,7 @@
   transform: scale(0.9);
 }
 .rate-word {
-  margin-left: 12px;
+  margin-inline-start: 12px;
   font-size: 18px;
   font-weight: 600;
   animation: fade-in 0.2s ease;
@@ -1985,7 +1985,7 @@
   border-top: 1px solid var(--hairline);
 }
 .modal-foot .btn:only-child {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 @media (max-width: 743px) {
   .modal-root {
@@ -2294,7 +2294,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-left: 8px;
+  margin-inline-start: 8px;
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--bg-raised);
@@ -2364,7 +2364,7 @@
 }
 .gpx-import-notes li {
   position: relative;
-  padding-left: 22px;
+  padding-inline-start: 22px;
 }
 .gpx-import-notes li + li {
   margin-top: 8px;
@@ -2596,7 +2596,7 @@
   top: 0;
   bottom: 0;
   width: 2px;
-  margin-left: -1px;
+  margin-inline-start: -1px;
   background: var(--accent);
   pointer-events: none;
 }
@@ -3094,6 +3094,15 @@
   text-decoration: none;
   white-space: nowrap;
 }
+
+.site-header-cta.language-toggle {
+  width: auto;
+  min-width: 48px;
+  padding-inline: 10px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+}
 .site-header-cta:hover {
   background: var(--bg-raised);
 }
@@ -3147,7 +3156,7 @@
 /* Centre slot: the map page's search uses the landing pill (.home-search) with
    one field, so the header has the same shape and position on both pages. */
 .map-search .home-search-where {
-  padding-right: 56px;
+  padding-inline-end: 56px;
 }
 .map-search .searchbar-results {
   z-index: 20;
@@ -4181,7 +4190,7 @@
   }
   .trail-steps li:not(:last-child)::after {
     width: 3px;
-    margin-left: -0.5px;
+    margin-inline-start: -0.5px;
     background: var(--accent);
     transform: scaleY(0);
     transform-origin: top;
@@ -4311,7 +4320,7 @@
   margin-top: 8px;
 }
 .quick-rate > span {
-  margin-right: 6px;
+  margin-inline-end: 6px;
   color: var(--muted);
   font-size: 15px;
   font-weight: 600;
@@ -4599,7 +4608,7 @@
 .route-report {
   width: auto;
   justify-content: flex-start;
-  padding-left: 0;
+  padding-inline-start: 0;
 }
 .route-photo-slider {
   width: 100%;
@@ -4971,7 +4980,7 @@
   font-size: 15px;
 }
 .site-header .home-search-what {
-  padding-right: 60px;
+  padding-inline-end: 60px;
 }
 .site-header .home-search-go {
   right: 6px;
@@ -5093,7 +5102,7 @@
 }
 .tile-top .activity-tag,
 .result-card-top .activity-tag {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .route-photo-pending {
   position: absolute;
@@ -5246,7 +5255,7 @@
 }
 .route-pin {
   height: 32px;
-  padding-left: 3px;
+  padding-inline-start: 3px;
 }
 .route-pin .route-pin-badge {
   flex-basis: 26px;
@@ -5323,7 +5332,7 @@
   /* Title and the three round buttons fit on one row now. */
   .gpx-panel-head {
     flex-wrap: nowrap;
-    padding-right: 0;
+    padding-inline-end: 0;
   }
   .gpx-panel-head .route-panel-title {
     flex: 1 1 auto;
@@ -5422,7 +5431,7 @@
   .site-header .home-search-field {
     --field-pad: 16px;
     justify-content: center;
-    padding-left: 16px;
+    padding-inline-start: 16px;
   }
   /* No room for a button beside the pill: it sits inside the pill's left end. */
   .header-search {
@@ -5442,7 +5451,7 @@
   }
   .site-header .header-search .home-search-field {
     --field-pad: 40px;
-    padding-left: 40px;
+    padding-inline-start: 40px;
   }
   .site-header .home-search-field input {
     padding: 0;
@@ -6404,7 +6413,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 /* Photos fade in once fully loaded and decoded (FadeImage.tsx); until then
@@ -7384,7 +7393,7 @@
 }
 .info-article ul {
   margin: 0;
-  padding-left: 20px;
+  padding-inline-start: 20px;
 }
 .info-article li + li {
   margin-top: 6px;
@@ -7525,7 +7534,7 @@
 }
 .run-needs-clear {
   flex: none;
-  margin-left: 4px;
+  margin-inline-start: 4px;
   font-size: 17px;
   white-space: nowrap;
 }
@@ -7939,7 +7948,7 @@ html:has(.ac) {
   border-left: 1px solid var(--ac-line);
 }
 .ac-stats > div:first-child {
-  padding-left: 0;
+  padding-inline-start: 0;
   border-left: 0;
 }
 .ac-stats dd {
@@ -8050,7 +8059,7 @@ html:has(.ac) {
   justify-content: center;
   width: 44px;
   height: 44px;
-  margin-left: -8px;
+  margin-inline-start: -8px;
   border-radius: 50%;
   color: var(--ac-ink);
 }
@@ -8153,7 +8162,7 @@ html:has(.ac) {
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  padding-left: 4px;
+  padding-inline-start: 4px;
 }
 .ac-row-text strong {
   overflow: hidden;
@@ -8319,7 +8328,7 @@ html:has(.ac) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .ac-hero-half + .ac-hero-half {
-  padding-left: 28px;
+  padding-inline-start: 28px;
   border-left: 1px solid color-mix(in srgb, var(--ac-brand-ink) 18%, transparent);
 }
 .ac-hero-split .ac-hero-number {
@@ -8548,7 +8557,7 @@ html:has(.ac) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-right: auto;
+  margin-inline-end: auto;
   color: var(--ac-ink-2);
   font-size: 17px;
   font-weight: 600;
@@ -8659,7 +8668,7 @@ html:has(.ac) {
 }
 .ac-delete-panel ul {
   margin: 0;
-  padding-left: 18px;
+  padding-inline-start: 18px;
   color: var(--ac-ink-2);
   font-size: 17px;
   line-height: 1.5;
@@ -8922,7 +8931,7 @@ html:has(.ac) {
 }
 .quality-notice ul {
   margin: 0;
-  padding-left: 18px;
+  padding-inline-start: 18px;
 }
 .quality-notice li + li {
   margin-top: 4px;
@@ -9188,7 +9197,7 @@ html:has(.ac) {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .rpv-round,
 .rpv-arrow {
@@ -9287,7 +9296,7 @@ html:has(.ac) {
 }
 .rpv-tag {
   display: inline-block;
-  margin-right: 8px;
+  margin-inline-end: 8px;
   padding: 2px 8px;
   border-radius: 999px;
   background: #f2a227;

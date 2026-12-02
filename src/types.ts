@@ -14,7 +14,14 @@ export type VenueType =
   | 'hdb_block' // residential block, climbed by stairwell
   | 'park' // park connector / nature park with usable relief
   | 'carpark' // multi-storey carpark
-  | 'bridge'; // pedestrian overhead bridge
+  | 'bridge' // pedestrian overhead bridge
+  | 'wadi' // valley, ravine or seasonal watercourse
+  | 'rock_formation' // crater, cliff or notable geological formation
+  | 'cave' // cave or rock shelter
+  | 'desert' // dunes, sand or open desert
+  | 'heritage' // archaeological or cultural place
+  | 'viewpoint' // scenic viewpoint
+  | 'facility'; // supporting visitor facility
 
 /**
  * How much we trust a venue's elevation numbers.

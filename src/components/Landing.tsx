@@ -16,6 +16,7 @@ import { VenueThumb } from './VenueThumb';
 import { TrailHero } from './TrailHero';
 import { RouteBookmarkButton } from './RouteBookmarkButton';
 import { useUnits } from './UnitsContext';
+import { useTranslation } from 'react-i18next';
 import { HAIL_BOUNDS } from '../lib/cityScope';
 
 type Mode = 'climbs' | 'routes';
@@ -360,6 +361,7 @@ function PlaceTile({ venue, index, showKind = false }: { venue: Venue; index: nu
 }
 
 function RouteTile({ route, index }: { route: Route; index: number }) {
+  const { t } = useTranslation();
   const units = useUnits();
   const region = route.country ?? regionOf(route.coordinates[0][0], route.coordinates[0][1]);
   return (
@@ -383,7 +385,7 @@ function RouteTile({ route, index }: { route: Route; index: number }) {
         </span>
         <span className="tile-meta">{[region, route.loop ? 'Loop' : 'Point to point'].filter(Boolean).join(' · ')}</span>
         <span className="tile-meta">
-          <strong>{units.distance(route.distanceM)}</strong> · <strong>{routeHasElevation(route) ? `${units.height(route.gainM)} EG` : 'Elevation unavailable'}</strong>
+          <strong>{units.distance(route.distanceM)}</strong> · <strong>{routeHasElevation(route) ? `${t('route.ascent')}: ${units.height(route.gainM)}` : t('route.elevationUnavailable')}</strong>
         </span>
       </button>
       <RouteBookmarkButton route={route} variant="card" />

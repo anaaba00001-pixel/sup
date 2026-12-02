@@ -1,0 +1,153 @@
+{
+  "app": {
+    "name": "Hail Trails",
+    "mapTitle": "Trails on the map",
+    "loading": "Loading…",
+    "close": "Close",
+    "done": "Done",
+    "switchLanguage": "العربية"
+  },
+  "common": {
+    "all": "All",
+    "new": "New",
+    "unknown": "Not recorded",
+    "optional": "optional",
+    "send": "Send",
+    "sending": "Sending…",
+    "showMap": "Show map",
+    "showList": "Show list",
+    "filter": "Filter",
+    "photos": "Photos",
+    "saved": "Saved",
+    "page": "Page {{page}}",
+    "previousPage": "Previous page",
+    "nextPage": "Next page"
+  },
+  "units": {
+    "metre": "m",
+    "kilometre": "km",
+    "foot": "ft",
+    "mile": "mi"
+  },
+  "elevation": {
+    "elevation": "Elevation above sea level",
+    "gain": "Total ascent",
+    "loss": "Total descent",
+    "notRecorded": "Elevation not recorded"
+  },
+  "venue": {
+    "categories": {
+      "all": "All",
+      "hills": "Hills and summits",
+      "photo": "With photos",
+      "climbType": "Place type"
+    },
+    "types": {
+      "hill": "Hill or mountain",
+      "stairs": "Stairwell",
+      "hdb_block": "Tall building",
+      "park": "Park",
+      "carpark": "Car park",
+      "bridge": "Bridge",
+      "wadi": "Valley or ravine",
+      "rock_formation": "Rock formation",
+      "cave": "Cave or shelter",
+      "desert": "Desert or dunes",
+      "heritage": "Heritage or archaeology",
+      "viewpoint": "Viewpoint",
+      "facility": "Facility or service"
+    },
+    "kind": {
+      "hill": "Hill",
+      "mountain": "Mountain",
+      "summit": "Summit",
+      "stairs": "Stairwell",
+      "hdb_block": "Tall building",
+      "park": "Park",
+      "carpark": "Multi-storey car park",
+      "bridge": "Footbridge"
+      ,"wadi": "Valley or ravine"
+      ,"rock_formation": "Rock formation"
+      ,"cave": "Cave or shelter"
+      ,"desert": "Desert or dunes"
+      ,"heritage": "Heritage or archaeology"
+      ,"viewpoint": "Viewpoint"
+      ,"facility": "Facility or service"
+    },
+    "inRegion": "in {{region}}",
+    "storeys": "{{count}} storeys",
+    "routeCount": "{{count}} routes",
+    "addFavorite": "Save to favourites",
+    "removeFavorite": "Remove from favourites"
+  },
+  "route": {
+    "route": "Route",
+    "trail": "Trail",
+    "distance": "Distance",
+    "ascent": "Total ascent",
+    "descent": "Total descent",
+    "highest": "Highest elevation",
+    "lowest": "Lowest elevation",
+    "ascentPerKm": "Ascent per km",
+    "elevationUnavailable": "Elevation data is unavailable for this route",
+    "measuringElevation": "Measuring elevation from terrain data…",
+    "uploadGpx": "Upload GPX",
+    "downloadGpx": "Download GPX",
+    "hazard": "Hazard",
+    "review": "Review",
+    "rating": "Rating"
+  },
+  "navigation": {
+    "home": "Hail Trails home",
+    "explore": "Explore",
+    "map": "Climbing places map",
+    "routes": "Routes",
+    "coverage": "What's mapped?",
+    "contribute": "Contribute",
+    "addPlace": "Add a missing place",
+    "project": "Project",
+    "community": "How we run and fund it",
+    "data": "Data sources and licences",
+    "about": "About",
+    "privacy": "Privacy",
+    "terms": "Contributions and licences",
+    "contact": "Contact us"
+  },
+  "rating": {
+    "new": "New",
+    "newLabel": "New, no reviews yet",
+    "label": "Rated {{score}} out of 5, {{count}} reviews"
+  },
+  "results": {
+    "pages": "Results pages",
+    "count": "{{count}} places",
+    "overThousand": "More than 1,000 places",
+    "nearest": "No mapped places here yet — these are the closest",
+    "nearestDistance": "The closest place is about {{distance}} km away.",
+    "noMatches": "No matching results",
+    "noMatchesHelp": "Expand the map, clear the filters, or search for a place in Hail.",
+    "showOnMap": "Show on map"
+  },
+  "addPlace": {
+    "title": "Add a missing place",
+    "intro": "Add public places only. If access is restricted or requires permission, mention it in the notes. Leave a number blank instead of guessing; missing elevation is better than a wrong value.",
+    "name": "Place name",
+    "namePlaceholder": "Jabal Al Samra",
+    "type": "Place type",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "useMyLocation": "Use my location",
+    "locating": "Finding your location…",
+    "gain": "Total ascent (m, optional)",
+    "gainPlaceholder": "From the usual starting point",
+    "summit": "Elevation above sea level (m, optional)",
+    "summitPlaceholder": "Summit elevation above sea level",
+    "source": "Source for the numbers",
+    "sourcePlaceholder": "A link, survey, map reference, or measurement method",
+    "notes": "Access notes (optional)",
+    "notesPlaceholder": "Opening hours, gates, and starting point",
+    "submit": "Send suggestion",
+    "thanks": "Thank you — a moderator will review the details and add the place to the map.",
+    "error": "Could not send the suggestion: {{message}}"
+  }
+}

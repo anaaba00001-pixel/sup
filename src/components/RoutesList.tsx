@@ -11,6 +11,7 @@ import { useUnits } from './UnitsContext';
 import { DownloadIcon, HeartIcon, UploadIcon } from './icons';
 import { downloadRoute } from './VenueCard';
 import { RouteBookmarkButton } from './RouteBookmarkButton';
+import { useTranslation } from 'react-i18next';
 
 interface RoutesListProps {
   routes: Route[];
@@ -31,6 +32,7 @@ interface RoutesListProps {
 
 /** Routes are shown in the order given: the map page decides it. */
 function RoutesListInner({ routes, bounds, selectedSlug, onSelect, onHover, onImport, onShowAll, ranking = null, savedOnly = false }: RoutesListProps) {
+  const { t } = useTranslation();
   const units = useUnits();
   const inView = useMemo(
     () => (bounds && !ranking ? routes.filter((route) => routeIntersects(route, bounds)) : routes),
@@ -113,7 +115,7 @@ function RoutesListInner({ routes, bounds, selectedSlug, onSelect, onHover, onIm
                     )}
                   </span>
                   <span className="result-card-gain">
-                    <strong>{units.distance(route.distanceM)}</strong> · <strong>{routeHasElevation(route) ? `${units.height(route.gainM)} EG` : 'Elevation unavailable'}</strong> ·{' '}
+                    <strong>{units.distance(route.distanceM)}</strong> · <strong>{routeHasElevation(route) ? `${t('route.ascent')}: ${units.height(route.gainM)}` : t('route.elevationUnavailable')}</strong> ·{' '}
                     <strong>{formatEstimate(routeEstimateS(route))}</strong>
                   </span>
                 </button>

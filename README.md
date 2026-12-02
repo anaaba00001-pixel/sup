@@ -1,8 +1,8 @@
-# HillGPX
+# مسارات حائل
 
-A free, open-source, community-built map of every hill, mountain, staircase and tall block worth climbing, and an open archive of the GPX routes up them, with honest elevation for every file.
+خريطة عربية مفتوحة لمسارات المشي والهايكنق في منطقة حائل، تعرض المسارات ونقاط البداية والصور وملفات GPX المتاحة.
 
-**Live site:** https://hillgpx.com · **MIT licence** · [Help build it](CONTRIBUTING.md) · [Moderation guide](docs/MODERATION.md)
+**الموقع:** https://sup0.vercel.app · **الترخيص:** MIT · **المستودع:** https://github.com/anaaba00001-pixel/sup
 
 Good vertical training spots are local knowledge: the stairwell to the 40th floor, the ridge loop that gives 500 m before work, the hill the club repeats on Thursdays. HillGPX puts that knowledge on one open map. Every route, photo, rating and correction on it was added by someone who trains there.
 
@@ -31,7 +31,7 @@ Good vertical training spots are local knowledge: the stairwell to the 40th floo
 You do not need to write code. In order of what helps most:
 
 1. **Data.** Upload a GPX, add a missing place, add photos, report hazards and mistakes.
-2. **Feedback.** Tell us what was confusing with the [feedback form](https://github.com/StarlightsJourney/HillGPX/issues/new?template=feedback.yml).
+2. **الملاحظات.** أرسل المشكلة أو الاقتراح من [صفحة المشكلات](https://github.com/anaaba00001-pixel/sup/issues).
 3. **Costs and reach.** Help with hosting as it grows, or tell your running or hiking group.
 
 The plain-language guide is [CONTRIBUTING.md](CONTRIBUTING.md). How the project is run, moderated and funded, and where it might go, is in [docs/COMMUNITY.md](docs/COMMUNITY.md).
@@ -39,13 +39,17 @@ The plain-language guide is [CONTRIBUTING.md](CONTRIBUTING.md). How the project 
 ## Development
 
 ```bash
-git clone https://github.com/StarlightsJourney/HillGPX.git
-cd HillGPX
+git clone https://github.com/anaaba00001-pixel/sup.git
+cd sup
 npm install
 npm run dev
 ```
 
-The app opens at http://localhost:5180 (the port is strict). It needs no keys or `.env` file.
+يفتح التطبيق على http://localhost:5180. يلزم إعداد مشروع Supabase خاص بك لتفعيل الحسابات والمساهمات؛ راجع `.env.example`.
+
+## كلمات مفتاحية
+
+`hail` · `saudi-arabia` · `hiking` · `trails` · `gpx` · `maplibre` · `react` · `arabic` · `rtl`
 
 - [docs/DEVELOPING.md](docs/DEVELOPING.md): setup, data files, data jobs, checks, deploying
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the pieces fit

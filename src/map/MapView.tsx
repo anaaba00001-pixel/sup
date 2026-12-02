@@ -26,6 +26,7 @@ import { HAIL_BOUNDS, HAIL_CENTRE } from '../lib/cityScope';
 import { useUnits } from '../components/UnitsContext';
 import { VenueCard } from '../components/VenueCard';
 import { RoutePhotoViewer } from '../components/RoutePhotoViewer';
+import i18n from '../i18n';
 import {
   addAllRouteLayers,
   addRouteLayers,
@@ -240,6 +241,29 @@ function safePadding(map: MlMap, padding: Padding): Padding {
  * flying.
  */
 const startedMaps = new WeakSet<MlMap>();
+
+/** Preserve each style's label expression so switching languages is reversible. */
+const originalTextFields = new WeakMap<MlMap, Map<string, unknown>>();
+
+function localizeMapLabels(map: MlMap): void {
+  const originals = originalTextFields.get(map) ?? new Map<string, unknown>();
+  originalTextFields.set(map, originals);
+  const arabic = !i18n.resolvedLanguage?.startsWith('en');
+
+  for (const layer of map.getStyle().layers ?? []) {
+    if (layer.type !== 'symbol') continue;
+    const current = map.getLayoutProperty(layer.id, 'text-field');
+    if (current == null) continue;
+    if (!originals.has(layer.id)) originals.set(layer.id, current);
+    const original = originals.get(layer.id);
+    if (original == null) continue;
+    map.setLayoutProperty(
+      layer.id,
+      'text-field',
+      arabic ? ['coalesce', ['get', 'name:ar'], original] : original,
+    );
+  }
+}
 
 /** `durationMs` is a wish: start-up and reduced motion both jump instead. */
 function frameTo(map: MlMap, target: FrameTarget, durationMs: number) {
@@ -684,7 +708,15 @@ export function MapView({
       el?.classList.remove('maplibregl-compact-show');
     };
     collapseAttribution();
-    map.on('load', collapseAttribution);
+    map.on('load', () => {
+      collapseAttribution();
+      localizeMapLabels(map);
+    });
+
+    const syncMapLanguage = () => {
+      if (map.isStyleLoaded()) localizeMapLabels(map);
+    };
+    i18n.on('languageChanged', syncMapLanguage);
 
     if (import.meta.env.DEV) (window as unknown as { map: MlMap }).map = map;
 
@@ -965,6 +997,7 @@ export function MapView({
     });
 
     return () => {
+      i18n.off('languageChanged', syncMapLanguage);
       stopLift();
       clearTimeout(settle);
       clearTimeout(refitTimer);

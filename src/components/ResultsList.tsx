@@ -6,6 +6,8 @@ import { CardPhotoNav, VenueThumb } from './VenueThumb';
 import { HeartIcon, SearchIcon, StarIcon } from './icons';
 import { useUnits } from './UnitsContext';
 import { regionOf } from '../lib/regions';
+import { useTranslation } from 'react-i18next';
+import { formatNumber } from '../lib/units';
 
 /**
  * The score in a card's first line, right-aligned opposite the name, as on
@@ -13,17 +15,18 @@ import { regionOf } from '../lib/regions';
  * filled without inventing a number; nothing is borrowed from other sites.
  */
 export function RatingLabel({ rating }: { rating?: { average: number; count: number } }) {
+  const { t } = useTranslation();
   if (!rating || rating.count === 0) {
     return (
-      <span className="rating rating-new" aria-label="New, no reviews yet">
+      <span className="rating rating-new" aria-label={t('rating.newLabel')}>
         <StarIcon size={12} filled />
-        New
+        {t('rating.new')}
       </span>
     );
   }
-  const score = rating.average.toFixed(2).replace(/0$/, '');
+  const score = formatNumber(rating.average, 1, 2);
   return (
-    <span className="rating" aria-label={`Rated ${score} out of 5, ${rating.count} review${rating.count === 1 ? '' : 's'}`}>
+    <span className="rating" aria-label={t('rating.label', { score, count: formatNumber(rating.count) })}>
       <StarIcon size={12} filled />
       {score}
       <span className="rating-count">({rating.count})</span>
@@ -52,6 +55,7 @@ function ResultCard({
   onToggleFavorite: (slug: string) => void;
   onHover?: (slug: string | null) => void;
 }) {
+  const { t } = useTranslation();
   const units = useUnits();
   const [photoIndex, setPhotoIndex] = useState(0);
   const photoCount = useMemo(() => venuePhotos(venue).length, [venue]);
@@ -68,7 +72,7 @@ function ResultCard({
       <button
         type="button"
         className={`result-favorite${isFavorite ? ' on' : ''}`}
-        aria-label={isFavorite ? 'إزالة من المحفوظات' : 'إضافة إلى المحفوظات'}
+        aria-label={isFavorite ? t('venue.removeFavorite') : t('venue.addFavorite')}
         onClick={() => onToggleFavorite(venue.slug)}
       >
         <HeartIcon size={24} filled={isFavorite} />
@@ -81,8 +85,8 @@ function ResultCard({
         </span>
         <span className="result-card-meta">
           {venueKindLabel(venue)}
-          {region ? ` في ${region}` : ''}
-          {venue.storeys != null && ` · ${venue.storeys} طابق`}
+          {region ? ` ${t('venue.inRegion', { region })}` : ''}
+          {venue.storeys != null && ` · ${t('venue.storeys', { count: formatNumber(venue.storeys) })}`}
         </span>
         <span className="result-card-gain">
           {height ? (
@@ -91,9 +95,9 @@ function ResultCard({
               {HEIGHT_LABEL[height.kind]}
             </>
           ) : (
-            'الارتفاع غير مسجل'
+            t('elevation.notRecorded')
           )}
-          {routeCount > 0 && ` · ${routeCount.toLocaleString('ar-SA')} مسار`}
+          {routeCount > 0 && ` · ${t('venue.routeCount', { count: formatNumber(routeCount) })}`}
         </span>
       </a>
       <CardPhotoNav count={photoCount} index={photoIndex} onIndex={setPhotoIndex} name={venue.name} />
@@ -148,16 +152,17 @@ function Pagination({
   total: number;
   onPage: (n: number) => void;
 }) {
+  const { t } = useTranslation();
   if (total <= 1) return null;
   const items = pageRange(total, current);
   return (
-    <nav className="pagination" aria-label="صفحات النتائج">
+    <nav className="pagination" aria-label={t('results.pages')}>
       <button
         type="button"
         className="page-btn"
         onClick={() => onPage(current - 1)}
         disabled={current === 1}
-        aria-label="الصفحة السابقة"
+        aria-label={t('common.previousPage')}
       >
         {'‹'}
       </button>
@@ -172,7 +177,7 @@ function Pagination({
             type="button"
             className={`page-btn${item === current ? ' active' : ''}`}
             onClick={() => onPage(item)}
-            aria-label={`صفحة ${item.toLocaleString('ar-SA')}`}
+            aria-label={t('common.page', { page: formatNumber(item) })}
             aria-current={item === current ? 'page' : undefined}
           >
             {item}
@@ -184,7 +189,7 @@ function Pagination({
         className="page-btn"
         onClick={() => onPage(current + 1)}
         disabled={current === total}
-        aria-label="الصفحة التالية"
+        aria-label={t('common.nextPage')}
       >
         {'›'}
       </button>
@@ -212,6 +217,7 @@ function ResultsListInner({
   onShowPlaces,
   searched = null,
 }: ResultsListProps) {
+  const { t } = useTranslation();
   const sectionRef = useRef<HTMLElement>(null);
   const [page, setPage] = useState(0);
   // The page of cards last revealed. A new page keeps showing these until its
@@ -244,10 +250,10 @@ function ResultsListInner({
 
   const total = inView.length;
   const heading = showingNearby
-    ? 'لا توجد أماكن مسجلة هنا بعد — هذه الأقرب'
+    ? t('results.nearest')
     : total >= 1000
-      ? 'أكثر من ١٬٠٠٠ مكان'
-      : `${total.toLocaleString('ar-SA')} مكان`;
+      ? t('results.overThousand')
+      : t('results.count', { count: formatNumber(total) });
   const totalPages = Math.ceil(total / PAGE_SIZE);
   const currentPage = Math.max(0, Math.min(page, totalPages - 1));
   const rows = useMemo(
@@ -312,10 +318,10 @@ function ResultsListInner({
           <h2>{heading}</h2>
           {showingNearby && (
             <p className="results-sub">
-              أقرب مكان يبعد نحو {nearestKm.toLocaleString('ar-SA')} كم.{' '}
+              {t('results.nearestDistance', { distance: formatNumber(nearestKm) })}{' '}
               {onShowPlaces && (
                 <button type="button" className="linkish" onClick={() => onShowPlaces(nearby)}>
-                  عرضها على الخريطة
+                  {t('results.showOnMap')}
                 </button>
               )}
             </p>
@@ -328,8 +334,8 @@ function ResultsListInner({
           <div className="empty-state-icon">
             <SearchIcon size={28} />
           </div>
-          <h3>لا توجد نتائج مطابقة</h3>
-          <p>وسّع نطاق الخريطة أو امسح الفلاتر أو ابحث باسم موقع داخل حائل.</p>
+          <h3>{t('results.noMatches')}</h3>
+          <p>{t('results.noMatchesHelp')}</p>
         </div>
       ) : (
         <ul className="results-grid" aria-busy={loading}>
