@@ -11,8 +11,6 @@ export type InfoPageId = 'privacy' | 'terms' | 'community' | 'data' | 'contact';
 const TABS: { id: InfoPageId; label: string }[] = [
   { id: 'privacy', label: 'الخصوصية' },
   { id: 'terms', label: 'المساهمات والتراخيص' },
-  { id: 'community', label: 'كيف ندير المشروع ونموّله' },
-  { id: 'data', label: 'البيانات والتراخيص' },
   { id: 'contact', label: 'تواصل معنا' },
 ];
 
@@ -345,7 +343,7 @@ export function InfoPage({ page }: { page: InfoPageId }) {
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [page]);
-  usePageTitle(TABS.find((tab) => tab.id === page)?.label ?? 'About');
+  usePageTitle(TABS.find((tab) => tab.id === page)?.label ?? (page === 'data' ? 'المصادر' : 'عن المشروع'));
   return (
     <div className="info-page">
       <SiteHeader sticky center={<SiteSearch />} />

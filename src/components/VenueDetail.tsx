@@ -679,13 +679,15 @@ function NearbyThumb({ venue }: { venue: Venue }) {
   return <VenueThumb venue={venue} />;
 }
 
-function aboutFallback(venue: Venue, typeLabel: string, area: string | null, heightText: string, routeCount: number): string {
-  const where = area ? ` in ${area}` : '';
-  if (venue.type === 'hdb_block') {
-    return `A ${venue.storeys ?? ''}-storey residential block${where}, climbed by its public stairwell. ${heightText} from the ground floor to the top landing. Check the stairwell is open before you go and keep noise down for residents.`.replace('  ', ' ');
-  }
-  const routes = routeCount > 0 ? `${routeCount} shared route${routeCount === 1 ? '' : 's'} pass${routeCount === 1 ? 'es' : ''} here.` : 'No one has shared a route up it yet.';
-  return `${typeLabel}${where}, ${heightText}. ${routes}`;
+function cleanPlaceDescription(text?: string): string {
+  const cleaned = (text ?? '')
+    .replace(/التصنيف الأصلي\s*:[^.\n]*(?:\.|$)/gu, '')
+    .replace(/الاتجاهات إلى نقطة المكان على الخريطة\s*:\s*/gu, '')
+    .replace(/https?:\/\/[^\s<>]+/giu, '')
+    .replace(/\s+([،.؛])/gu, '$1')
+    .replace(/\s{2,}/gu, ' ')
+    .trim();
+  return /\p{Script=Arabic}/u.test(cleaned) ? cleaned : '';
 }
 
 function VenueDetailInner({
@@ -720,7 +722,6 @@ function VenueDetailInner({
   const area = townName(venue.town) ?? regionOf(venue.lng, venue.lat);
   const street = venue.street ? titleCaseStreet(venue.street) : null;
   const address = [venue.blkNo ? titleCaseStreet(venue.blkNo) : null, street].filter(Boolean).join(' ');
-  const heightText = height ? `${units.height(height.value)} ${HEIGHT_LABEL[height.kind]}` : 'height not recorded';
   const rating = combinedRating(venue.rating, reviews);
   const nearby = useMemo(
     () => tallestWithin(allVenues, venue.lng, venue.lat, 1000, 7).filter((item) => item.venue.slug !== venue.slug).slice(0, 6),
@@ -744,7 +745,16 @@ function VenueDetailInner({
     ].filter(unique);
   }, [venue, communityPhotos, commons]);
 
-  const about = generated?.text ?? wiki?.extract ?? aboutFallback(venue, typeLabel, area, heightText, routes.length);
+  const notes = cleanPlaceDescription(venue.notes);
+  const generatedAbout = cleanPlaceDescription(generated?.text);
+  const wikiAbout = cleanPlaceDescription(wiki?.extract);
+  const areaName = area && /\p{Script=Arabic}/u.test(area) ? area : null;
+  const fallbackAbout = [
+    `نوع المكان: ${typeLabel}${areaName ? `، ${areaName}` : ''}.`,
+    height ? `${height.kind === 'summit' ? 'الارتفاع' : 'مقدار الصعود'}: ${height.value.toLocaleString('ar-SA')} م.` : '',
+    routes.length > 0 ? `المسارات المرتبطة: ${routes.length.toLocaleString('ar-SA')}.` : '',
+  ].filter(Boolean).join(' ');
+  const about = notes || generatedAbout || wikiAbout || fallbackAbout;
 
   // Only offer "Read more" when three lines actually cut the text off.
   useLayoutEffect(() => {
@@ -778,7 +788,7 @@ function VenueDetailInner({
     </div>
   );
 
-  const heightBlock = height ? <><strong>{units.height(height.value)}</strong> {HEIGHT_LABEL[height.kind]}</> : 'Height not recorded';
+  const heightBlock = height ? <><strong>{units.height(height.value)}</strong> {HEIGHT_LABEL[height.kind]}</> : 'الارتفاع غير موثّق';
 
   return createPortal(
     <div className="venue-detail" ref={pageRef}>
@@ -803,7 +813,7 @@ function VenueDetailInner({
                 )}
               </button>
               <span aria-hidden="true"> · </span>
-              {area ? `${typeLabel} in ${area}` : typeLabel}
+              {area ? `${typeLabel} · ${area}` : typeLabel}
             </p>
           </div>
           {!narrow && (
@@ -857,29 +867,25 @@ function VenueDetailInner({
             </section>
 
             <section className="venue-detail-section">
-              <h2>About this place</h2>
-              {/* Three lines; a clear "Read more" (or a double-click) opens the rest. */}
+              <h2>عن المكان</h2>
               <div
                 ref={aboutRef}
                 className={`venue-about-copy${aboutExpanded ? '' : ' clamp3'}`}
-                onDoubleClick={() => setAboutExpanded((value) => !value)}
               >
                 <p>{about}</p>
-                {venue.notes && !venue.notes.startsWith('Summit elevation from') && <p>{venue.notes}</p>}
               </div>
               {(aboutOverflows || aboutExpanded) && (
                 <button type="button" className="venue-read-more" aria-expanded={aboutExpanded} onClick={() => setAboutExpanded((value) => !value)}>
-                  {aboutExpanded ? 'Show less' : 'Read more'}
+                  {aboutExpanded ? 'عرض أقل' : 'اقرأ المزيد'}
                   <ChevronRightIcon size={12} />
                 </button>
               )}
-              <p className="venue-about-source">
-                {generated
-                  ? `Summarised from ${generated.sources.join(', ')}`
-                  : wiki
-                    ? <>From <a href={wiki.url} target="_blank" rel="noreferrer">Wikipedia</a>, CC BY-SA</>
-                    : 'Know this place? Add a review below and it shapes this description.'}
-              </p>
+              {!notes && generatedAbout && generated && (
+                <p className="venue-about-source">المصادر: {generated.sources.join('، ')}</p>
+              )}
+              {!notes && !generatedAbout && wikiAbout && wiki && (
+                <p className="venue-about-source">المصدر: <a href={wiki.url} target="_blank" rel="noreferrer">ويكيبيديا</a> · CC BY-SA</p>
+              )}
             </section>
 
             <ReviewsSection venue={venue} reviews={reviews} rating={rating} initialRating={quickRating} sectionRef={reviewsRef} onPosted={(review) => setReviews((current) => [review, ...current])} />
@@ -921,7 +927,7 @@ function VenueDetailInner({
 
       <div className="venue-mobile-bar">
         <button type="button" className="venue-mobile-secondary" onClick={() => onShowOnMap()}>Show on map</button>
-        <a className="venue-mobile-primary" href={directionsUrl(venue)} target="_blank" rel="noreferrer"><MapIcon size={16} />Directions</a>
+        <a className="venue-mobile-primary" href={directionsUrl(venue)} target="_blank" rel="noreferrer"><MapIcon size={16} />الاتجاهات</a>
       </div>
 
       {/* Outside the page layer: it slides in with a transform, which would

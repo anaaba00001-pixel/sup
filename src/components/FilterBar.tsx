@@ -20,18 +20,17 @@ import {
   type VenueFilters,
 } from '../lib/venues';
 import { useRouteBookmarks } from '../lib/useRouteBookmarks';
-import { NO_ROUTE_FILTERS, filterRoutes, routeHasElevation, type RouteFilters } from '../lib/routes';
+import { NO_ROUTE_FILTERS, ROUTE_CATEGORIES, filterRoutes, routeHasElevation, routeIntersects, type RouteFilters } from '../lib/routes';
 import { ACTIVITY_PATHS } from '../lib/activityGlyphs';
 import { routeEstimateS } from '../lib/routeTime';
 import { DURATION_UNIT_S, distanceKind, durationKind, heightKind } from '../lib/rangeScale';
 import { ValueRange } from './ValueRange';
 import { VENUE_GLYPH_PATH } from '../lib/venueGlyphs';
-import { useTranslation } from 'react-i18next';
+import { useSavedPlaces } from '../lib/saved';
 
 export type BrowseMode = 'climbs' | 'routes';
 
 interface FilterBarProps {
-  /** The types present in the data, so no chip is offered that returns nothing. */
   types: VenueType[];
   /**
    * Venues inside the current map viewport before filtering. The histogram and
@@ -40,12 +39,10 @@ interface FilterBarProps {
   visibleVenues: Venue[];
   filters: VenueFilters;
   onChange: (filters: VenueFilters) => void;
-  /** How many places you have hearted; the Saved chip only appears once there is one. */
   savedCount: number;
 }
 
 interface CategoryBarProps extends FilterBarProps {
-  /** The map's current view, so route chips can grey out like climb chips. */
   viewport: Bounds | null;
   mode: BrowseMode;
   onModeChange: (mode: BrowseMode) => void;
@@ -54,44 +51,22 @@ interface CategoryBarProps extends FilterBarProps {
   onRouteFiltersChange: (filters: RouteFilters) => void;
 }
 
-type ClimbCategory =
-  | 'all'
-  | 'highlands'
-  | 'wadis'
-  | 'rocks'
-  | 'desert_places'
-  | 'nature'
-  | 'heritage_places'
-  | 'services'
-  | 'liked';
-
 const CLIMB_CATEGORIES: readonly {
-  id: Exclude<ClimbCategory, 'all' | 'liked'>;
+  id: string;
   types: readonly VenueType[];
   label: string;
-  shortLabel: string;
 }[] = [
-  { id: 'highlands', types: ['hill'], label: 'جبال ومرتفعات', shortLabel: 'جبال' },
-  { id: 'wadis', types: ['wadi'], label: 'أودية وشِعاب', shortLabel: 'أودية' },
-  { id: 'rocks', types: ['rock_formation', 'cave'], label: 'صخور وكهوف', shortLabel: 'صخور وكهوف' },
-  { id: 'desert_places', types: ['desert'], label: 'نفود وصحراء', shortLabel: 'صحراء' },
-  { id: 'nature', types: ['park', 'viewpoint'], label: 'منتزهات ومواقع طبيعية', shortLabel: 'طبيعة' },
-  { id: 'heritage_places', types: ['heritage'], label: 'تراث وآثار', shortLabel: 'تراث' },
-  { id: 'services', types: ['facility', 'stairs', 'hdb_block', 'carpark', 'bridge'], label: 'مرافق وخدمات', shortLabel: 'خدمات' },
+  { id: 'highlands', types: ['hill'], label: 'جبال ومرتفعات' },
+  { id: 'wadis', types: ['wadi'], label: 'أودية وشِعاب' },
+  { id: 'rocks', types: ['rock_formation', 'cave'], label: 'صخور وكهوف' },
+  { id: 'desert_places', types: ['desert'], label: 'نفود وصحراء' },
+  { id: 'nature', types: ['park', 'viewpoint'], label: 'منتزهات ومواقع طبيعية' },
+  { id: 'heritage_places', types: ['heritage'], label: 'تراث وآثار' },
+  { id: 'services', types: ['facility', 'stairs', 'hdb_block', 'carpark', 'bridge'], label: 'مرافق وخدمات' },
 ];
 
 function sameTypes(left: readonly VenueType[], right: readonly VenueType[]): boolean {
   return left.length === right.length && left.every((type) => right.includes(type));
-}
-
-function climbCategoryOf(filters: VenueFilters): ClimbCategory | null {
-  const { types, notableOnly, withPhoto, savedOnly } = filters;
-  if (savedOnly) return types.length === 0 && !notableOnly && !withPhoto ? 'liked' : null;
-  if (types.length === 0 && !notableOnly && !withPhoto) return 'all';
-  if (!notableOnly && !withPhoto) {
-    return CLIMB_CATEGORIES.find((category) => sameTypes(category.types, types))?.id ?? null;
-  }
-  return null;
 }
 
 const STROKE = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
@@ -152,25 +127,26 @@ export function CategoryIcon({ id }: { id: string }) {
   );
 }
 
-/**
- * The strip under the header: which kind of thing you are browsing, then a
- * row of icon categories, then Filters — Airbnb's category bar, pointed at
- * climbs and routes instead of homes.
- */
 function CategoryBarInner({
   mode,
   onModeChange,
+  viewport,
   routes,
   routeFilters,
   onRouteFiltersChange,
   ...climbProps
 }: CategoryBarProps) {
+  const [filterOpen, setFilterOpen] = useState(false);
+  const filterButton = useRef<HTMLButtonElement>(null);
+  const closeFilters = useCallback(() => setFilterOpen(false), []);
   const modeOrder: BrowseMode[] = mode === 'climbs' ? ['climbs', 'routes'] : ['routes', 'climbs'];
+  const visibleRoutes = useMemo(
+    () => viewport && mode === 'routes' ? routes.filter((route) => routeIntersects(route, viewport)) : routes,
+    [mode, routes, viewport],
+  );
 
   return (
     <div className="filterbar">
-      {/* One slot count for both modes, so the centred row is the same width
-          in Climbs and Routes and nothing shifts when you switch. */}
       <div className="filterbar-row">
         <div className="mode-switch" role="tablist" aria-label="نوع الاستكشاف">
           {modeOrder.map((value) => (
@@ -186,72 +162,33 @@ function CategoryBarInner({
             </button>
           ))}
         </div>
-
-        <span className="filterbar-divider" aria-hidden="true" />
-
-        {mode === 'climbs' ? (
-          <ClimbCategories {...climbProps} />
-        ) : (
-          <>
-            <div className="route-map-filters" aria-label="تصنيف المسارات">
-              <button type="button" className="route-map-all" onClick={() => onRouteFiltersChange(NO_ROUTE_FILTERS)}>الكل</button>
-              <label><span className="visually-hidden">المسافة</span>
-                <select value={routeFilters.maxDistanceM == null ? 'all' : routeFilters.maxDistanceM <= 5000 ? 'short' : 'medium'} onChange={(event) => onRouteFiltersChange({ ...routeFilters, minDistanceM: event.target.value === 'medium' ? 5000 : null, maxDistanceM: event.target.value === 'short' ? 5000 : event.target.value === 'medium' ? 12000 : null })}>
-                  <option value="all">المسافة ▾</option><option value="short">حتى ٥ كم</option><option value="medium">٥–١٢ كم</option>
-                </select>
-              </label>
-              <label><span className="visually-hidden">الصعوبة</span>
-                <select value={routeFilters.difficulty ?? 'all'} onChange={(event) => onRouteFiltersChange({ ...routeFilters, difficulty: event.target.value as RouteFilters['difficulty'] })}>
-                  <option value="all">الصعوبة ▾</option><option value="easy">سهل</option><option value="moderate">متوسط</option><option value="hard">صعب</option>
-                </select>
-              </label>
-              <a className="btn btn-dark route-picker-link" href="#trails">رشّح لي مسارًا</a>
-            </div>
-          </>
-        )}
+        <button
+          type="button"
+          className="btn btn-light filter-open"
+          aria-haspopup="dialog"
+          aria-expanded={filterOpen}
+          ref={filterButton}
+          onClick={() => setFilterOpen(true)}
+        >
+          <SlidersIcon />
+          <span className="filter-open-label">تصفية</span>
+        </button>
       </div>
+      {filterOpen && (mode === 'climbs' ? (
+        <FilterModal {...climbProps} onClose={closeFilters} returnFocusTo={filterButton} />
+      ) : (
+        <RouteFilterModal
+          routes={visibleRoutes}
+          scope={viewport ? 'في هذه المنطقة' : 'في كل المناطق'}
+          filters={routeFilters}
+          onChange={onRouteFiltersChange}
+          onClose={closeFilters}
+          returnFocusTo={filterButton}
+        />
+      ))}
     </div>
   );
 }
-
-/**
- * One icon category. `unavailable` greys it out and stops it being picked when
- * nothing of its kind is in the area on screen, as Airbnb greys out a category
- * with no homes; the tooltip says why rather than leaving a dead button.
- */
-function CategoryButton({
-  id,
-  label,
-  shortLabel,
-  active,
-  unavailable = false,
-  onClick,
-}: {
-  id: string;
-  label: string;
-  shortLabel?: string;
-  active: boolean;
-  unavailable?: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={active}
-      aria-label={unavailable ? `${label} (لا توجد نتائج في هذه المنطقة)` : label}
-      title={unavailable ? `${label}: حرّك الخريطة للعثور على نتائج.` : undefined}
-      className={`category${active ? ' on' : ''}`}
-      disabled={unavailable}
-      onClick={onClick}
-    >
-      <CategoryIcon id={id} />
-      <span className="category-label">{label}</span>
-      {shortLabel && <span className="category-label-short">{shortLabel}</span>}
-    </button>
-  );
-}
-
 
 export function RouteFilterModal({
   routes,
@@ -277,7 +214,11 @@ export function RouteFilterModal({
   const distanceK = useMemo(() => distanceKind(units.units), [units.units]);
   const gainK = useMemo(() => heightKind(units.units), [units.units]);
   const count = filterRoutes(routes, filters, bookmarks).length;
-  const close = useCallback(() => setClosing(true), []);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) onClose();
+    else setClosing(true);
+  }, [onClose]);
   // The histograms show what is actually out there. EG's pool skips routes
   // with no elevation, which a gain bound excludes anyway.
   const distances = useMemo(() => routes.map((route) => route.distanceM), [routes]);
@@ -306,8 +247,15 @@ export function RouteFilterModal({
     const opener = returnFocusTo.current;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
     document.addEventListener('keydown', onKey);
+    const root = document.getElementById('root');
+    const wasInert = root?.inert ?? false;
+    if (root) root.inert = true;
+    const unlock = lockPageScroll();
+    closeButton.current?.focus();
     return () => {
       document.removeEventListener('keydown', onKey);
+      if (root) root.inert = wasInert;
+      unlock();
       opener?.focus();
     };
   }, [close, returnFocusTo]);
@@ -327,11 +275,31 @@ export function RouteFilterModal({
         <header className="filter-modal-head">
           <h2 id="route-filter-title">تصفية المسارات</h2>
           <p className="filter-modal-scope">المسارات {scope}</p>
-          <button type="button" className="filter-modal-close" aria-label="إغلاق التصفية" onClick={close}>
+          <button type="button" className="filter-modal-close" aria-label="إغلاق التصفية" ref={closeButton} onClick={close}>
             <CloseIcon />
           </button>
         </header>
         <div className="filter-modal-body">
+          <section className="filter-group">
+            <h3 id="route-category-label">نوع المسار</h3>
+            <div className="seg" role="radiogroup" aria-labelledby="route-category-label">
+              {ROUTE_CATEGORIES.map(({ id, label }) => (
+                <Segment key={id} selected={filters.category === id} onSelect={() => onChange({ ...filters, category: id })}>
+                  {label}
+                </Segment>
+              ))}
+            </div>
+          </section>
+          <section className="filter-group">
+            <h3 id="route-difficulty-label">الصعوبة</h3>
+            <div className="seg" role="radiogroup" aria-labelledby="route-difficulty-label">
+              {([['all', 'كل المستويات'], ['easy', 'سهل'], ['moderate', 'متوسط'], ['hard', 'صعب']] as const).map(([value, label]) => (
+                <Segment key={value} selected={(filters.difficulty ?? 'all') === value} onSelect={() => onChange({ ...filters, difficulty: value })}>
+                  {label}
+                </Segment>
+              ))}
+            </div>
+          </section>
           <section className="filter-group">
             <h3>المسافة</h3>
             <ValueRange
@@ -377,9 +345,10 @@ export function RouteFilterModal({
               }
             />
           </section>
+          <a className="btn btn-light" href="#trails" onClick={close}>رشّح لي مسارًا</a>
         </div>
         <footer className="filter-modal-foot">
-          <button type="button" className="linkish" onClick={() => onChange({ ...NO_ROUTE_FILTERS, category: filters.category })}>
+          <button type="button" className="linkish" onClick={() => onChange(NO_ROUTE_FILTERS)}>
             مسح الكل
           </button>
           <button
@@ -393,88 +362,6 @@ export function RouteFilterModal({
       </div>
     </div>,
     document.body,
-  );
-}
-
-/**
- * The chip row under the search bar, and the Filters dialog behind it.
- *
- * Every control here is a question the data can answer. The obvious absentee is
- * routes: `routeSlugs` is empty on all 11,922 venues in the current file, so a
- * "has a route" chip would be a control that is always wrong to press. Town is
- * the other one left out — it is populated, but 200-odd towns is a dropdown,
- * not a row of pills, and it answers "where" which the map already is.
- *
- * The row keeps the toggles worth reaching for one-handed; everything that needs
- * room to be understood — the type choice, the height distribution — lives in
- * the dialog.
- */
-function ClimbCategories({ types, visibleVenues, filters, onChange, savedCount }: FilterBarProps) {
-  const { t } = useTranslation();
-  void types;
-  const active = climbCategoryOf(filters);
-  const moreRef = useRef<HTMLDetailsElement>(null);
-  const pick = (category: ClimbCategory) =>
-    onChange({
-      ...filters,
-      types: category === 'all' || category === 'liked'
-        ? []
-        : [...(CLIMB_CATEGORIES.find((item) => item.id === category)?.types ?? [])],
-      notableOnly: false,
-      withPhoto: false,
-      savedOnly: category === 'liked',
-    });
-
-  // What the area on screen actually holds, before any filter. A chip for a
-  // kind that is not here (HDB blocks outside Singapore) is greyed out rather
-  // than offered and answered with an empty list.
-  const present = useMemo(() => {
-    const kinds = new Set<ClimbCategory>(['all', 'liked']);
-    for (const category of CLIMB_CATEGORIES) {
-      if (visibleVenues.some((venue) => category.types.includes(venue.type))) kinds.add(category.id);
-    }
-    return kinds;
-  }, [visibleVenues]);
-
-  const primaryCategories: { id: ClimbCategory; label: string; shortLabel?: string }[] = [
-    { id: 'all', label: t('venue.categories.all'), shortLabel: t('venue.categories.all') },
-    ...CLIMB_CATEGORIES.filter((category) => ['highlands', 'wadis', 'rocks', 'desert_places'].includes(category.id)),
-  ];
-  const moreCategories: { id: ClimbCategory; label: string; shortLabel?: string }[] = [
-    ...CLIMB_CATEGORIES.filter((category) => ['nature', 'heritage_places', 'services'].includes(category.id)),
-    ...(savedCount > 0 || filters.savedOnly ? [{ id: 'liked' as const, label: `المحفوظة (${savedCount})`, shortLabel: 'محفوظة' }] : []),
-  ];
-  const activeMore = moreCategories.find((category) => category.id === active);
-
-  return (
-    <>
-      <div className="categories" role="tablist" aria-label={t('venue.categories.climbType')}>
-        {primaryCategories.map((category) => (
-          <CategoryButton
-            key={category.id}
-            id={category.id}
-            label={category.label}
-            shortLabel={category.shortLabel}
-            active={active === category.id}
-            // A chip already on stays on and clickable when you pan somewhere
-            // without any: the list says none are here, and panning back finds
-            // them again. Clearing it behind your back would lose the choice.
-            unavailable={active !== category.id && !present.has(category.id)}
-            onClick={() => pick(category.id)}
-          />
-        ))}
-        <details className={`category-more${activeMore ? ' on' : ''}`} ref={moreRef}>
-          <summary>{activeMore?.shortLabel ?? 'المزيد'} <span aria-hidden="true">▾</span></summary>
-          <div className="category-more-menu">
-            {moreCategories.map((category) => (
-              <button key={category.id} type="button" className={active === category.id ? 'on' : ''} disabled={active !== category.id && !present.has(category.id)} onClick={() => { pick(category.id); if (moreRef.current) moreRef.current.open = false; }}>
-                {category.shortLabel ?? category.label}
-              </button>
-            ))}
-          </div>
-        </details>
-      </div>
-    </>
   );
 }
 
@@ -497,13 +384,15 @@ export function FilterModal({
   onChange,
   onClose,
   returnFocusTo,
+  savedCount,
 }: FilterModalProps) {
   const units = useUnits();
+  const savedPlaces = useSavedPlaces();
   const heightK = useMemo(() => heightKind(units.units), [units.units]);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const [draft, setDraft] = useState<VenueFilters>(filters);
-  const [draftCount, setDraftCount] = useState(() => filterVenues(visibleVenues, filters).length);
+  const [draftCount, setDraftCount] = useState(() => filterVenues(visibleVenues, filters, savedPlaces).length);
   const [counting, setCounting] = useState(true);
   const [entered, setEntered] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -527,12 +416,12 @@ export function FilterModal({
   useEffect(() => {
     setCounting(true);
     const timer = window.setTimeout(() => {
-      setDraftCount(filterVenues(visibleVenues, draft).length);
+      setDraftCount(filterVenues(visibleVenues, draft, savedPlaces).length);
       setCounting(false);
       onChangeRef.current(draft);
     }, 450);
     return () => window.clearTimeout(timer);
-  }, [draft, visibleVenues]);
+  }, [draft, visibleVenues, savedPlaces]);
 
   // Escape and the focus trap are on the document rather than the dialog so
   // they still fire while a handle inside is being dragged with the pointer
@@ -635,7 +524,6 @@ export function FilterModal({
         <div className="filter-modal-body">
           <section className="filter-group">
             <h3 id="filter-type-label">نوع المكان</h3>
-            {/* The same Hail-specific groups used by the category bar. */}
             <div className="seg" role="radiogroup" aria-labelledby="filter-type-label">
               <Segment
                 selected={selectedCategory === 'all'}
@@ -671,6 +559,16 @@ export function FilterModal({
                 توجد صور
               </Segment>
             </div>
+          </section>
+
+          <section className="filter-group">
+            <label>
+              <input
+                type="checkbox"
+                checked={draft.savedOnly}
+                onChange={(event) => setDraft({ ...draft, savedOnly: event.target.checked })}
+              /> المحفوظة فقط ({savedCount.toLocaleString('ar-SA')})
+            </label>
           </section>
 
           <section className="filter-group">
