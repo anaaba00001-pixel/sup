@@ -127,6 +127,12 @@ export default function App() {
     return () => window.removeEventListener('hashchange', sync);
   }, []);
 
+  useEffect(() => {
+    if (window.location.hash === '#') {
+      history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    }
+  }, []);
+
   // The provider wraps both views, not just the map: the landing page prints a
   // height too, and someone who has chosen feet should not be shown metres on
   // the way back in.

@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
  * (rounded, like Airbnb's wordmark) at a medium-bold weight with tight
  * tracking. Only these seven letters of the face are loaded (see index.html).
  */
-export function Wordmark({ size = 28, href = '#' }: { size?: number; href?: string }) {
+export function Wordmark({ size = 28, href = '/' }: { size?: number; href?: string }) {
   const { t } = useTranslation();
   return (
     <a className="wordmark" href={href} aria-label={t('navigation.home')}>
@@ -31,7 +31,7 @@ export function SiteHeader({ center, sticky = false }: { center?: ReactNode; sti
         <div className="site-header-left">
           <Wordmark />
           <nav className="primary-nav" aria-label="التنقل الرئيسي">
-            <a href="#">الرئيسية</a>
+            <a href="/">الرئيسية</a>
             <a href="#trails">المسارات</a>
             <a href="#map">الخريطة</a>
           </nav>
