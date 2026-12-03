@@ -3,6 +3,7 @@ import { HAIL_TRAILS, MISSING_PLACE_IMAGE, loadHailTrails, type HailActivity, ty
 import type { VenueType } from '../types';
 import { SiteFooter, SiteHeader } from './SiteChrome';
 import { openMapWith } from '../lib/mapIntent';
+import { TrailPicker } from './TrailPicker';
 
 function TrailFacts({ distanceKm, difficulty, elevationGainM }: { distanceKm: number; difficulty: string; elevationGainM?: number | null }) {
   return <dl className="hail-trail-facts"><div><dt>المسافة</dt><dd>{distanceKm > 0 ? `${distanceKm.toLocaleString('ar-SA')} كم` : 'غير متوفرة'}</dd></div><div><dt>الصعوبة</dt><dd>{difficulty}</dd></div><div><dt>الصعود</dt><dd>{elevationGainM == null ? 'غير متوفر' : `${elevationGainM.toLocaleString('ar-SA')} م`}</dd></div></dl>;
@@ -159,6 +160,7 @@ export function HailTrails() {
                 </div>
               </details>
             </header>
+            <TrailPicker trails={trails} />
             {loadError && <p className="hail-verification-note" role="alert">تعذّر تحميل الملف الكامل؛ تُعرض المسارات الأساسية مؤقتًا.</p>}
             <section className="hail-trail-grid" aria-label="قائمة مسارات حائل">
               {groupedTrails.map(({ trail, recordings }) => <article className="hail-trail-card" key={placeKey(trail.name)}>
