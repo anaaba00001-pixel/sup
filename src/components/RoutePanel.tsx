@@ -20,9 +20,8 @@ import { RouteTrim } from './RouteTrim';
 import { ElevationProfile } from './ElevationProfile';
 import { TypeGlyph } from './TypeGlyph';
 import { useUnits } from './UnitsContext';
-import { downloadRoute } from './VenueCard';
 import { estimateTrackDuration, formatEstimate } from '../lib/routeTime';
-import { ArrowLeftIcon, ChevronRightIcon, CloseIcon, DownloadIcon, MapIcon, PencilIcon, ShareIcon } from './icons';
+import { ArrowLeftIcon, ChevronRightIcon, CloseIcon, MapIcon, PencilIcon, ShareIcon } from './icons';
 import { ShareRouteDialog } from './ShareRouteDialog';
 import type { RoutePhoto } from '../lib/api';
 import { RoutePhotoModal } from './RoutePhotoModal';
@@ -397,7 +396,7 @@ function RouteEditForm({ route, venues, username, trim, onTrimChange, hoverIndex
       {trimmed && <QualityNotice flags={keptQuality.flags} heading={keptQuality.verdict === 'held' ? 'Only you will see this route until it is fixed:' : undefined} />}
       {trimmed && (
         <p className="route-meta muted small">
-          The stored GPX is replaced with the kept track — the greyed ends leave the archive for good.
+          Saving replaces the recording with the selected portion.
         </p>
       )}
       {error && <p className="gpx-import-error" role="alert">{error}</p>}
@@ -528,9 +527,6 @@ export function RoutePanel({ placement = 'map', onToggleDock, route, venuesBySlu
               <ShareIcon size={15} />
             </button>
           )}
-          <button type="button" className="gpx-icon-btn" onClick={() => downloadRoute(route)} aria-label="Download GPX" data-tip="Download GPX">
-            <DownloadIcon size={15} />
-          </button>
           {!sidebar && (
             <button type="button" className="gpx-close" onClick={onClose} aria-label="Close route">
               <CloseIcon size={12} />

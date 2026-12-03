@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { errorText } from '../lib/api';
 import { changePassword, logOut, type AuthUser } from '../lib/auth';
 import {
-  connectGoogleHealth,
   disconnectGoogleHealth,
   googleHealthStatus,
   type GoogleHealthStatus,
@@ -113,19 +112,7 @@ function GoogleHealthCard() {
     }
   };
 
-  const link = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      await connectGoogleHealth();
-      // Re-read the granted scopes — a partial consent shows the warning.
-      setStatus(await googleHealthStatus());
-    } catch (caught) {
-      setError(errorText(caught));
-    } finally {
-      setBusy(false);
-    }
-  };
+  if (!status?.connected && !error) return null;
 
   return (
     <section className="ac-card" aria-labelledby="ac-apps-title">
@@ -139,13 +126,6 @@ function GoogleHealthCard() {
                 <CheckIcon size={12} /> Linked
               </span>
             )}
-            <small>
-              {status?.connected
-                ? `Pull workouts from Fitbit, Pixel Watch and synced watches in the Add a GPX dialog.${
-                    status.hasLocation ? '' : ' Location access was refused, so GPS tracks cannot be exported; relink and allow it.'
-                  }`
-                : 'Link it to pull GPS workouts from Fitbit, Pixel Watch and synced watches into the Add a GPX dialog.'}
-            </small>
           </dd>
         </div>
       </dl>
@@ -153,11 +133,7 @@ function GoogleHealthCard() {
         <button type="button" className="ac-btn soft" disabled={busy} onClick={() => void unlink()}>
           {busy ? 'Unlinking…' : 'Unlink Google Health'}
         </button>
-      ) : (
-        <button type="button" className="ac-btn ink" disabled={status === null || busy} onClick={() => void link()}>
-          {busy ? 'Linking…' : 'Link Google Health'}
-        </button>
-      )}
+      ) : null}
       {error && (
         <p className="ac-field-error" role="alert">
           {error}

@@ -34,20 +34,6 @@ export function requestReviewReport(targetType: 'review' | 'route_review', revie
   requestReport({ targetType, targetSlug: review.id, targetName: `${review.author}'s review` });
 }
 
-/** Asks the map page (which also hosts venue pages) to open the "Upload GPX" dialog where you are. */
-export const IMPORT_EVENT = 'hillgpx:import';
-
-/**
- * Click handler for every "Upload GPX" link. On a venue page, following
- * `#import` left the page for the map; the dialog opens over the venue page
- * instead. Elsewhere the link is followed as usual.
- */
-export function openImportHere(event: { preventDefault: () => void }): void {
-  if (!window.location.hash.startsWith('#venue/')) return;
-  event.preventDefault();
-  window.dispatchEvent(new Event(IMPORT_EVENT));
-}
-
 const RATINGS_KEY = 'hillgpx:myRatings';
 
 /** Your own ratings, kept in this browser until they are published. */

@@ -91,8 +91,6 @@
     "ascentPerKm": "Ascent per km",
     "elevationUnavailable": "Elevation data is unavailable for this route",
     "measuringElevation": "Measuring elevation from terrain data…",
-    "uploadGpx": "Upload GPX",
-    "downloadGpx": "Download GPX",
     "hazard": "Hazard",
     "review": "Review",
     "rating": "Rating"

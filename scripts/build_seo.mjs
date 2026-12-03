@@ -115,7 +115,7 @@ function page({ path, title, description, image, jsonLd, body }) {
 <main>
 ${body}
 </main>
-<footer>hillGPX is a free, open-source map of hills, mountains and GPX routes. Map data © OpenStreetMap contributors; summits from GeoNames (CC BY 4.0); photos credited on each page. <a href="${SITE}/#terms">Licences</a> · <a href="${SITE}/#privacy">Privacy</a></footer>
+<footer>hillGPX is a free, open-source map of hills, mountains and walking routes. Map data © OpenStreetMap contributors; summits from GeoNames (CC BY 4.0); photos credited on each page. <a href="${SITE}/#terms">Licences</a> · <a href="${SITE}/#privacy">Privacy</a></footer>
 </body>
 </html>
 `;
@@ -163,10 +163,10 @@ function placePage({ slug, name, lat, lng, heightM, kind, country, countryCode, 
     body: `${crumbs([...(country ? [[country, countryHref]] : []), [name]])}
 <h1>${escape(name)}</h1>
 <p class="sub">${escape(kind === 'hill' ? 'Hill or mountain' : 'Climb')}${escape(where)}</p>
-<ul class="facts">${heightM ? `<li><strong>${metres(heightM)}</strong>elevation</li>` : ''}<li><strong>${lat.toFixed(4)}, ${lng.toFixed(4)}</strong>coordinates</li>${routesHere.length ? `<li><strong>${routesHere.length}</strong>GPX route${routesHere.length === 1 ? '' : 's'}</li>` : ''}</ul>
+<ul class="facts">${heightM ? `<li><strong>${metres(heightM)}</strong>elevation</li>` : ''}<li><strong>${lat.toFixed(4)}, ${lng.toFixed(4)}</strong>coordinates</li>${routesHere.length ? `<li><strong>${routesHere.length}</strong>walking route${routesHere.length === 1 ? '' : 's'}</li>` : ''}</ul>
 ${image ? `<figure><img src="${escape(image)}" alt="${escape(name)}" loading="lazy"><figcaption>${escape([photo.credit && `Photo by ${photo.credit}`, photo.license || photo.licence, photo.source].filter(Boolean).join(' · '))}</figcaption></figure>` : ''}
 <p>${escape(description)}</p>
-${routesHere.length ? `<h2>GPX routes here</h2><ul class="list">${routesHere.map((route) => `<li><a href="${SITE}/route/${route.slug}/">${escape(route.name)}</a> · ${km(route.distanceM)}</li>`).join('')}</ul>` : ''}
+${routesHere.length ? `<h2>Walking routes here</h2><ul class="list">${routesHere.map((route) => `<li><a href="${SITE}/route/${route.slug}/">${escape(route.name)}</a> · ${km(route.distanceM)}</li>`).join('')}</ul>` : ''}
 <p><a class="cta" href="${appLink(`#venue/${slug}`)}">Open ${escape(name)} on the map</a></p>`,
   });
 }
@@ -248,7 +248,7 @@ for (const [code, [count]] of Object.entries(index.byCountry)) {
     if (peaks.length === 40) break;
   }
   if (peaks.length === 0) continue;
-  const description = `The highest peaks in ${name}, from ${peaks[0].name} (${metres(peaks[0].ele)}) down. ${count.toLocaleString('en')} summits in ${name} are on the hillGPX map, with GPX routes, photos and weather.`;
+  const description = `The highest peaks in ${name}, from ${peaks[0].name} (${metres(peaks[0].ele)}) down. ${count.toLocaleString('en')} summits in ${name} are on the hillGPX map, with walking routes, photos and weather.`;
   const [, west, south, east, north] = index.byCountry[code];
   page({
     path: `country/${code.toLowerCase()}/`,
@@ -275,16 +275,16 @@ for (const [code, [count]] of Object.entries(index.byCountry)) {
   });
 }
 
-// Committed GPX routes.
+// Committed walking routes.
 for (const route of routes) {
   const passes = (route.venueSlugs ?? []).map((slug) => venues.find((venue) => venue.slug === slug)).filter(Boolean);
   const where = route.country ? ` in ${route.country}` : '';
   const description =
     route.description ||
-    `${route.name}: a ${km(route.distanceM)}${route.loop ? ' loop' : ' point-to-point route'}${where}${route.elevationAvailable !== false ? ` with ${metres(route.gainM)} of elevation gain` : ''}. Free GPX download on hillGPX.`;
+    `${route.name}: a ${km(route.distanceM)}${route.loop ? ' loop' : ' point-to-point route'}${where}${route.elevationAvailable !== false ? ` with ${metres(route.gainM)} of elevation gain` : ''}.`;
   page({
     path: `route/${route.slug}/`,
-    title: `${route.name} (${km(route.distanceM)}) GPX · hillGPX`,
+    title: `${route.name} (${km(route.distanceM)}) · hillGPX`,
     description,
     image: null,
     jsonLd: {
@@ -296,12 +296,12 @@ for (const route of routes) {
     },
     body: `${crumbs([['Routes', `${SITE}/#routes`], [route.name]])}
 <h1>${escape(route.name)}</h1>
-<p class="sub">GPX route${escape(where)}</p>
+<p class="sub">Walking route${escape(where)}</p>
 <ul class="facts"><li><strong>${km(route.distanceM)}</strong>distance</li>${route.elevationAvailable !== false ? `<li><strong>${metres(route.gainM)}</strong>elevation gain</li><li><strong>${metres(route.lossM)}</strong>elevation loss</li>` : ''}<li><strong>${route.loop ? 'Loop' : 'Point to point'}</strong>shape</li></ul>
 <p>${escape(description)}</p>
 ${passes.length ? `<h2>Passes</h2><ul class="list">${passes.map((venue) => `<li><a href="${placeUrlBySlug.get(venue.slug) ?? appLink(`#venue/${venue.slug}`)}">${escape(venue.name)}</a></li>`).join('')}</ul>` : ''}
 ${route.licence ? `<p class="sub">Licence: ${escape(route.licence)}</p>` : ''}
-<p><a class="cta" href="${appLink('#routes')}">Open the route map and download the GPX</a></p>`,
+<p><a class="cta" href="${appLink('#routes')}">Open the route map</a></p>`,
   });
 }
 
@@ -324,7 +324,7 @@ writeFileSync(
   join(DIST, 'llms.txt'),
   `# hillGPX
 
-> A free, open-source map of ${index.total.toLocaleString('en')}+ hills and mountains in ${index.countries} countries, plus Singapore's stairwells and tall HDB blocks, with a community archive of GPX routes up them. Every route is free to download and keeps honest elevation (EG/EL).
+> A free, open-source map of ${index.total.toLocaleString('en')}+ hills and mountains in ${index.countries} countries, plus Singapore's stairwells and tall HDB blocks, with a community archive of walking routes up them.
 
 - Home and map: ${SITE}/
 - Routes: ${SITE}/#routes
@@ -335,7 +335,7 @@ writeFileSync(
 ## Countries with the most mapped summits
 ${topCountries.map(([code, [count]]) => `- [${countryName(code)}](${SITE}/country/${code.toLowerCase()}/): ${count.toLocaleString('en')} summits`).join('\n')}
 
-## GPX routes
+## Walking routes
 ${routes.map((route) => `- [${route.name}](${SITE}/route/${route.slug}/): ${km(route.distanceM)}, ${metres(route.gainM)} EG`).join('\n')}
 `,
 );

@@ -21,7 +21,7 @@ function Privacy() {
     <>
       <h1>Privacy</h1>
       <p className="info-lead">
-        hillGPX has no adverts and no tracking cookies. Accounts are optional: you can browse, download and contribute without one.{!ANALYTICS.cloudflare && !ANALYTICS.clarity && ' It does not run analytics.'}
+        hillGPX has no adverts and no tracking cookies. Accounts are optional: you can browse and contribute without one.{!ANALYTICS.cloudflare && !ANALYTICS.clarity && ' It does not run analytics.'}
       </p>
       {(ANALYTICS.cloudflare || ANALYTICS.clarity) && (
         <>
@@ -47,10 +47,10 @@ function Privacy() {
       <h2>Routes near you</h2>
       <p>If you share your location, it stays in your browser and is used only to find routes near you, or to place a photo or hazard on a route; it is never sent to us. A photo or hazard is pinned to the route point nearest you, not to your exact position. If you do not, we use the country your connection comes from, which Cloudflare (our host) already sees, or your device's time zone. Neither is stored.</p>
       <h2>What stays in your browser</h2>
-      <p>Saved places, routes you heart (your Saved routes), GPX files you keep on this device, your unit choice and the name you last contributed under are stored in your browser only. Clearing your browser data removes them.</p>
+      <p>Saved places, routes you heart (your Saved routes), route recordings you keep on this device, your unit choice and the name you last contributed under are stored in your browser only. Clearing your browser data removes them.</p>
       <h2>What is stored when you contribute</h2>
       <ul>
-        <li><strong>GPX routes:</strong> the track and its elevation. Heart rate, cadence, power and other device data are removed before upload.</li>
+        <li><strong>Route recordings:</strong> the track and its elevation. Heart rate, cadence, power and other device data are removed before upload.</li>
         <li><strong>Photos:</strong> re-encoded in your browser before upload, which removes location and camera data.</li>
         <li><strong>Reviews, ratings and reports:</strong> what you write, and the name you give, if any. A route review needs an account. If you post one as anonymous, your name is not shown, but it stays linked to your account privately so you can edit or delete it.</li>
         <li><strong>Contact messages:</strong> what you write in the contact form, and a reply email if you choose to leave one. Only the volunteer moderators see them.</li>
@@ -74,7 +74,7 @@ function Terms() {
       <h2>Sharing routes and experiences</h2>
       <p>HillGPX is a community platform for sharing routes and experiences from running, hiking and climbing. Its content is for general information. Publishing a route, place, photo or review does not mean that HillGPX has inspected it, verified it or endorsed it as safe or suitable for you. Other people's experiences reflect their own circumstances and may not match yours.</p>
       <h2>Route accuracy and access</h2>
-      <p>Routes, maps, descriptions, photos, weather information and GPX files may contain errors, omissions or outdated details. Distance, elevation gain and loss, location and other figures are estimates. GPS recordings and terrain data can be inaccurate, and a route may include an accidental detour or an unsafe crossing.</p>
+      <p>Routes, maps, descriptions, photos, weather information and route recordings may contain errors, omissions or outdated details. Distance, elevation gain and loss, location and other figures are estimates. GPS recordings and terrain data can be inaccurate, and a route may include an accidental detour or an unsafe crossing.</p>
       <p>A route or place appearing here does not establish a public right of access or permission to enter. Paths, stairs and buildings may be private, restricted, closed or subject to permits and opening hours. Check current access with the relevant landowner or authority, respect private property, and obey local laws, barriers and signs even when a shared track suggests otherwise.</p>
       <h2>Your safety and decisions</h2>
       <p>Please put your personal safety first. You are ultimately responsible for your own actions and decisions, including whether to start, follow, change or abandon a shared route. Running, hiking and climbing carry risks, including serious injury or death. Assess your fitness, experience, health, equipment and the conditions for yourself. Content on HillGPX is not personalised medical advice, professional guiding or a safety assessment.</p>
@@ -85,7 +85,7 @@ function Terms() {
         <li><strong>Your limits:</strong> choose activities suited to your ability. Stop or turn back if you feel unwell, uncertain or unsafe, and seek appropriate help when needed.</li>
       </ul>
       <h2>Navigation and emergencies</h2>
-      <p>Do not rely on HillGPX or a downloaded GPX file as your only means of navigation. Carry a suitable offline map and a backup, plan how to return, and let someone know your plans when appropriate. Devices, batteries, mobile coverage, GPS and the platform itself can fail. HillGPX does not monitor your location or provide emergency response; contact local emergency services if you need urgent help.</p>
+      <p>Do not rely on HillGPX or a route recording as your only means of navigation. Carry a suitable offline map and a backup, plan how to return, and let someone know your plans when appropriate. Devices, batteries, mobile coverage, GPS and the platform itself can fail. HillGPX does not monitor your location or provide emergency response; contact local emergency services if you need urgent help.</p>
       <h2>Community content and external services</h2>
       <p>Contributors are responsible for what they share. Routes and experiences are not individually checked before publication, and a report or moderation action does not certify the remaining content as accurate or safe. Third-party maps, weather, downloads and linked websites are provided by their respective services and may change or become unavailable. Independently check information that affects your safety.</p>
       <h2>No warranties and limitation of liability</h2>
@@ -94,7 +94,7 @@ function Terms() {
       <p>Nothing in these terms excludes or limits liability for fraud, fraudulent misrepresentation, death or personal injury caused by negligence, or any other liability that cannot lawfully be excluded or limited. Your statutory rights remain unaffected. These limitations apply only to the extent permitted by the law that applies to you.</p>
       <h2>Licences for what you add</h2>
       <ul>
-        <li><strong>GPX routes and reviews:</strong> CC BY 4.0, credited with the name you give.</li>
+        <li><strong>Routes and reviews:</strong> CC BY 4.0, credited with the name you give.</li>
         <li><strong>Photos:</strong> CC BY-SA 4.0, credited with the name you give.</li>
       </ul>
       <p>Only share what you made or have the right to share. A route that starts at your home shows where you live; trim the start and end before uploading.</p>
@@ -174,7 +174,7 @@ function DataSources() {
       </ul>
       <h2>Licences for what people add</h2>
       <ul>
-        <li><strong>GPX routes and reviews:</strong> CC BY 4.0, credited with the name the contributor gives.</li>
+        <li><strong>Routes and reviews:</strong> CC BY 4.0, credited with the name the contributor gives.</li>
         <li><strong>Photos:</strong> CC BY-SA 4.0, CC BY 4.0 or CC0 — the contributor picks at upload.</li>
       </ul>
       <h2>The code</h2>
@@ -252,10 +252,10 @@ function ArabicPrivacy() {
     <h2>ميزة «بالقرب مني»</h2>
     <p>إذا سمحت بالوصول إلى موقعك، فإنه يُستخدم داخل المتصفح للعثور على المسارات القريبة ولا يُرسل إلينا. يمكنك رفض الإذن ومتابعة تصفح القائمة بصورة طبيعية.</p>
     <h2>ما يبقى في متصفحك</h2>
-    <p>تُحفظ محليًا الأماكن والمسارات المحفوظة وملفات GPX ووحدات القياس التي اخترتها. يؤدي مسح بيانات المتصفح إلى حذفها.</p>
+    <p>تُحفظ محليًا الأماكن والمسارات المحفوظة وتسجيلات المسارات ووحدات القياس التي اخترتها. يؤدي مسح بيانات المتصفح إلى حذفها.</p>
     <h2>ما يُحفظ عند المساهمة</h2>
     <ul>
-      <li><strong>مسارات GPX:</strong> خط المسار وبيانات الارتفاع، مع إزالة نبض القلب والطاقة والإيقاع وبيانات الجهاز الأخرى.</li>
+      <li><strong>تسجيلات المسارات:</strong> خط المسار وبيانات الارتفاع، مع إزالة نبض القلب والطاقة والإيقاع وبيانات الجهاز الأخرى.</li>
       <li><strong>الصور:</strong> يعاد ترميزها قبل الرفع لإزالة معلومات الموقع والكاميرا.</li>
       <li><strong>المراجعات والبلاغات:</strong> النص الذي تكتبه والاسم الذي تختاره.</li>
       <li><strong>رسائل التواصل:</strong> محتوى الرسالة وبريد الرد الاختياري، ولا يطلع عليها إلا المشرفون.</li>
@@ -274,7 +274,7 @@ function ArabicTerms() {
     <h2>مشاركة المسارات والتجارب</h2>
     <p>«مسارات حائل» منصة مجتمعية لمشاركة مسارات وتجارب المشي والهايكنق. نشر المسار أو الصورة أو المراجعة لا يعني أننا فحصناه ميدانيًا أو نضمن ملاءمته أو سلامته لك.</p>
     <h2>دقة المسار وإمكانية الوصول</h2>
-    <p>قد تحتوي الخرائط والأوصاف وملفات GPX والمسافات والارتفاعات على أخطاء أو معلومات قديمة. ظهور مكان أو مسار لا يثبت حق الدخول إليه؛ تحقق من التصاريح وساعات الفتح والتزم بالأنظمة واللوحات والملكية الخاصة.</p>
+    <p>قد تحتوي الخرائط والأوصاف وتسجيلات المسارات والمسافات والارتفاعات على أخطاء أو معلومات قديمة. ظهور مكان أو مسار لا يثبت حق الدخول إليه؛ تحقق من التصاريح وساعات الفتح والتزم بالأنظمة واللوحات والملكية الخاصة.</p>
     <h2>سلامتك وقراراتك</h2>
     <p>أنت مسؤول عن قرار بدء المسار أو متابعته أو تغييره أو الرجوع عنه. قيّم لياقتك وخبرتك وصحتك وتجهيزاتك والطقس والتضاريس، واحمل ماءً وحذاءً ومعدات مناسبة.</p>
     <ul>
@@ -284,13 +284,13 @@ function ArabicTerms() {
       <li><strong>حدودك:</strong> توقف أو ارجع إذا شعرت بتعب أو خطر أو عدم يقين.</li>
     </ul>
     <h2>الملاحة والطوارئ</h2>
-    <p>لا تعتمد على الموقع أو ملف GPX بوصفه وسيلة الملاحة الوحيدة. احتفظ بخريطة تعمل دون اتصال وخطة عودة وأخبر شخصًا بخطتك. لا يراقب الموقع تحركاتك ولا يقدم استجابة للطوارئ.</p>
+    <p>لا تعتمد على الموقع أو تسجيل المسار بوصفه وسيلة الملاحة الوحيدة. احتفظ بخريطة تعمل دون اتصال وخطة عودة وأخبر شخصًا بخطتك. لا يراقب الموقع تحركاتك ولا يقدم استجابة للطوارئ.</p>
     <h2>المحتوى المجتمعي والخدمات الخارجية</h2>
     <p>المساهم مسؤول عما ينشره، وقد تتغير الخرائط والطقس والتنزيلات والمواقع المرتبطة أو تتوقف. تحقق بصورة مستقلة من المعلومات التي تؤثر في سلامتك.</p>
     <h2>إخلاء المسؤولية</h2>
     <p>يُقدّم الموقع ومحتواه «كما هو» و«حسب التوفر» دون ضمان للدقة أو الاكتمال أو الاستمرار أو ملاءمة أي مسار. وفي الحدود التي يسمح بها النظام، لا يتحمل القائمون على المشروع أو المساهمون مسؤولية خسارة أو إصابة أو ضرر ناتج عن استخدام المنصة أو الاعتماد عليها.</p>
     <h2>تراخيص مساهماتك</h2>
-    <ul><li><strong>مسارات GPX والمراجعات:</strong> CC BY 4.0 مع نسبها إلى الاسم الذي تقدمه.</li><li><strong>الصور:</strong> CC BY-SA 4.0 مع نسبها إلى الاسم الذي تقدمه.</li></ul>
+    <ul><li><strong>المسارات والمراجعات:</strong> CC BY 4.0 مع نسبها إلى الاسم الذي تقدمه.</li><li><strong>الصور:</strong> CC BY-SA 4.0 مع نسبها إلى الاسم الذي تقدمه.</li></ul>
     <p>لا تشارك إلا ما أنشأته أو تملك حق مشاركته. إذا بدأ المسار من منزلك، فاحذف البداية والنهاية قبل رفعه.</p>
     <h2>قواعد المجتمع</h2>
     <ul><li>كن دقيقًا ومحترمًا، وتجنب الإعلانات والرسائل المزعجة والبيانات الشخصية للآخرين.</li><li>تخضع الأسماء والنصوص والصور لفحوص قبل النشر.</li><li>يمكن الإبلاغ عن أي صورة أو مراجعة، ويُخفى المحتوى عند تعدد البلاغات إلى أن يراجعه مشرف.</li></ul>
@@ -321,10 +321,10 @@ function ArabicDataSources() {
       <li><strong>الصور:</strong> من Wikimedia Commons وMapillary ومن المصادر الموضحة لكل صورة.</li>
       <li><strong>الطقس:</strong> من Open-Meteo بترخيص CC BY 4.0.</li>
       <li><strong>الارتفاعات وتظليل التضاريس:</strong> من AWS Terrain Tiles.</li>
-      <li><strong>مسارات حائل:</strong> من ملف الدليل المحلي المراجع، مع إظهار المصدر ورابط GPX في صفحة كل مسار.</li>
+      <li><strong>مسارات حائل:</strong> من ملف الدليل المحلي المراجع، مع إظهار المصدر في صفحة كل مسار.</li>
     </ul>
     <h2>تراخيص المحتوى المضاف</h2>
-    <ul><li><strong>مسارات GPX والمراجعات:</strong> CC BY 4.0 مع نسبها إلى المساهم.</li><li><strong>الصور:</strong> CC BY-SA 4.0 أو CC BY 4.0 أو CC0 وفق اختيار المساهم.</li></ul>
+    <ul><li><strong>المسارات والمراجعات:</strong> CC BY 4.0 مع نسبها إلى المساهم.</li><li><strong>الصور:</strong> CC BY-SA 4.0 أو CC BY 4.0 أو CC0 وفق اختيار المساهم.</li></ul>
     <h2>كود المشروع</h2>
     <p>كود «مسارات حائل» مفتوح المصدر بموجب ترخيص MIT:</p>
     <pre className="licence-block">{ARABIC_MIT_TEXT}</pre>

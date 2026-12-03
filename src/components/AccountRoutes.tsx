@@ -1,14 +1,13 @@
 import { useMemo, useState } from 'react';
 import { errorText } from '../lib/api';
 import { deleteMyRoute, type AuthUser, type MyUpload } from '../lib/auth';
-import { openImportHere } from '../lib/contribute';
 import { openMapWith } from '../lib/mapIntent';
 import { forgetMyRoute } from '../lib/myRoutes';
 import type { RouteActivity } from '../types';
 import { ActivityIcon } from './ActivityIcon';
 import { ContourArt, formatShortDate, Panel, pluralise, UnitsSwitch } from './AccountParts';
 import { useUnits } from './UnitsContext';
-import { ChevronRightIcon, HeartIcon, PencilIcon, TrashIcon, UploadIcon } from './icons';
+import { ChevronRightIcon, HeartIcon, PencilIcon, TrashIcon } from './icons';
 
 type Sort = 'newest' | 'downloads';
 
@@ -76,7 +75,7 @@ export function AccountRoutes({ user, routes, error, onRetry }: Props) {
     );
   }
 
-  if (sorted.length === 0) return <EmptyRoutes user={user} />;
+  if (sorted.length === 0) return <EmptyRoutes />;
 
   return (
     <Panel labelledBy="ac-routes-h">
@@ -156,7 +155,7 @@ export function AccountRoutes({ user, routes, error, onRetry }: Props) {
   );
 }
 
-function EmptyRoutes({ user }: { user: AuthUser }) {
+function EmptyRoutes() {
   return (
     <>
       <section className="ac-panel ac-hero-card" aria-labelledby="ac-empty-h">
@@ -165,12 +164,9 @@ function EmptyRoutes({ user }: { user: AuthUser }) {
           Your first climb is waiting
         </h2>
         <p>
-          Upload a GPX file and it goes on the map for everyone, credited to @{user.username}. Its downloads and elevation gain show up here.
+          Your published routes and their elevation gain appear here.
         </p>
         <div className="ac-actions">
-          <a className="ac-btn primary" href="#import" onClick={openImportHere}>
-            <UploadIcon size={16} /> Upload a GPX file
-          </a>
           <a className="ac-btn soft" href="#map">
             Explore climbs
           </a>

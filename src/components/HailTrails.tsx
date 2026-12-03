@@ -64,7 +64,7 @@ export function HailTrails() {
   const [distance, setDistance] = useState<DistanceFilter>('all');
   const [duration, setDuration] = useState<RangeFilter>('all');
   const [gain, setGain] = useState<RangeFilter>('all');
-  const [availability, setAvailability] = useState<'all' | 'photo' | 'gpx' | 'start'>('all');
+  const [availability, setAvailability] = useState<'all' | 'photo' | 'start'>('all');
   const [hash, setHash] = useState(() => window.location.hash);
   useEffect(() => {
     const syncHash = () => setHash(window.location.hash);
@@ -96,7 +96,6 @@ export function HailTrails() {
       if (gain === 'medium' && !(trail.elevationGainM != null && trail.elevationGainM >= 150 && trail.elevationGainM <= 400)) return false;
       if (gain === 'high' && !(trail.elevationGainM != null && trail.elevationGainM > 400)) return false;
       if (availability === 'photo' && trail.image === MISSING_PLACE_IMAGE) return false;
-      if (availability === 'gpx' && !trail.gpxUrl) return false;
       if (availability === 'start' && (trail.latitude == null || trail.longitude == null)) return false;
       return true;
     });
@@ -129,9 +128,8 @@ export function HailTrails() {
                 <div><dt>مقدار الصعود</dt><dd>{selected.elevationGainM == null ? 'قيد التحقق من ملف المسار' : `${selected.elevationGainM.toLocaleString('ar-SA')} م`}</dd></div>
                 {selected.durationMinutes != null && <div><dt>المدة</dt><dd>{selected.durationMinutes.toLocaleString('ar-SA')} دقيقة</dd></div>}
               </dl>
-              {selectedRecordings.length > 1 && <section className="hail-recordings"><h2>تسجيلات هذا المكان</h2><p>تُعرض التسجيلات منفصلة، ولا يُدمج ملفا GPX إلا بعد مقارنة المسار والنقاط الأصلية.</p>{selectedRecordings.map((recording) => <article key={recording.slug}><strong>{recording.distanceKm > 0 ? `${recording.distanceKm.toLocaleString('ar-SA')} كم` : 'مسافة غير موثقة'}</strong><span>{sourceLabel(recording.sourceUrl)} · البداية: {recording.startPoint} · {recording.trailType ? TRAIL_TYPE_LABEL[recording.trailType] : 'نوع المسار قيد التحقق'}</span><a href={`#trail/${recording.slug}`}>عرض التسجيل</a></article>)}</section>}
+              {selectedRecordings.length > 1 && <section className="hail-recordings"><h2>تسجيلات هذا المكان</h2><p>لكل تسجيل مسافة ونقطة بداية بحسب مصدره.</p>{selectedRecordings.map((recording) => <article key={recording.slug}><strong>{recording.distanceKm > 0 ? `${recording.distanceKm.toLocaleString('ar-SA')} كم` : 'مسافة غير موثقة'}</strong><span>{sourceLabel(recording.sourceUrl)} · البداية: {recording.startPoint} · {recording.trailType ? TRAIL_TYPE_LABEL[recording.trailType] : 'نوع المسار قيد التحقق'}</span><a href={`#trail/${recording.slug}`}>عرض التسجيل</a></article>)}</section>}
               <div className="hail-detail-actions">
-                {selected.gpxUrl ? <a className="btn btn-dark" href={selected.gpxUrl} download>تنزيل GPX</a> : <span className="hail-gpx-pending">ملف GPX غير متوفر حاليًا</span>}
                 <a className="btn btn-light" href={selected.sourceUrl} target="_blank" rel="noreferrer">عرض المصدر الرسمي</a>
               </div>
             </div>
@@ -154,7 +152,7 @@ export function HailTrails() {
                   <label>المسافة<select value={distance} onChange={(event) => setDistance(event.target.value as DistanceFilter)}><option value="all">كل المسافات</option><option value="short">أقل من 3 كم</option><option value="medium">من 3 إلى 7 كم</option><option value="long">أكثر من 7 كم</option></select></label>
                   <label>المدة<select value={duration} onChange={(event) => setDuration(event.target.value as RangeFilter)}><option value="all">كل المدد</option><option value="low">أقل من ساعة</option><option value="medium">من ساعة إلى 3 ساعات</option><option value="high">أكثر من 3 ساعات</option></select></label>
                   <label>مقدار الصعود<select value={gain} onChange={(event) => setGain(event.target.value as RangeFilter)}><option value="all">كل الارتفاعات</option><option value="low">خفيف، أقل من 150 م</option><option value="medium">متوسط، 150–400 م</option><option value="high">مرتفع، أكثر من 400 م</option></select></label>
-                  <label>التوفر<select value={availability} onChange={(event) => setAvailability(event.target.value as typeof availability)}><option value="all">الكل</option><option value="photo">توجد صورة موثقة</option><option value="gpx">يوجد GPX</option><option value="start">نقطة بداية موثقة</option></select></label>
+                  <label>التوفر<select value={availability} onChange={(event) => setAvailability(event.target.value as typeof availability)}><option value="all">الكل</option><option value="photo">توجد صورة موثقة</option><option value="start">نقطة بداية موثقة</option></select></label>
                 </div>
               </details>
             </header>
@@ -167,7 +165,7 @@ export function HailTrails() {
             </section>
             {visibleCount < visibleTrails.length && <div className="hail-load-more"><button className="btn btn-light" type="button" onClick={() => setVisibleCount((count) => count + TRAILS_PAGE_SIZE)}>تحميل المزيد</button></div>}
             {visibleTrails.length === 0 && <p className="hail-verification-note">لا توجد مسارات مطابقة لعبارة البحث.</p>}
-            <p className="hail-verification-note">المسافات والأسماء موثقة من وكالة الأنباء السعودية. تُستكمل الصعوبة ونقاط البداية وملفات GPX بعد مطابقتها مع الملفات الأصلية.</p>
+            <p className="hail-verification-note">تجدين مصدر كل مسار في صفحته. تظهر الصعوبة ونقطة البداية عند توفر بيانات موثقة.</p>
           </>
         )}
       </main>

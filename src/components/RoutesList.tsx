@@ -8,8 +8,7 @@ import { ActivityTag } from './ActivityIcon';
 import { routeActivity } from '../lib/routeAnalysis';
 import { formatEstimate, routeEstimateS } from '../lib/routeTime';
 import { useUnits } from './UnitsContext';
-import { DownloadIcon, HeartIcon, UploadIcon } from './icons';
-import { downloadRoute } from './VenueCard';
+import { DownloadIcon, HeartIcon } from './icons';
 import { RouteBookmarkButton } from './RouteBookmarkButton';
 import { useTranslation } from 'react-i18next';
 
@@ -19,7 +18,6 @@ interface RoutesListProps {
   selectedSlug: string | null;
   onSelect: (slug: string) => void;
   onHover: (slug: string | null) => void;
-  onImport: () => void;
   onShowAll: (routes: Route[]) => void;
   /**
    * Set when the routes are ranked for a run (lib/routeMatch.ts): every
@@ -31,7 +29,7 @@ interface RoutesListProps {
 }
 
 /** Routes are shown in the order given: the map page decides it. */
-function RoutesListInner({ routes, bounds, selectedSlug, onSelect, onHover, onImport, onShowAll, ranking = null, savedOnly = false }: RoutesListProps) {
+function RoutesListInner({ routes, bounds, selectedSlug, onSelect, onHover, onShowAll, ranking = null, savedOnly = false }: RoutesListProps) {
   const { t } = useTranslation();
   const units = useUnits();
   const inView = useMemo(
@@ -70,10 +68,8 @@ function RoutesListInner({ routes, bounds, selectedSlug, onSelect, onHover, onIm
         </div>
       ) : routes.length === 0 ? (
         <div className="empty-state">
-          <div className="empty-state-icon"><UploadIcon size={24} /></div>
           <h3>لا توجد مسارات مطابقة</h3>
-          <p>خفّف عوامل التصفية، أو استورد ملف GPX من ساعتك لعرض مخططه هنا.</p>
-          <button type="button" className="btn btn-dark" onClick={onImport}>استيراد GPX</button>
+          <p>خفّف عوامل التصفية لعرض مزيد من المسارات.</p>
         </div>
       ) : (
         <ul className="results-grid">
@@ -89,14 +85,6 @@ function RoutesListInner({ routes, bounds, selectedSlug, onSelect, onHover, onIm
               >
                 <span className="result-badge">{routeDifficulty(route)}</span>
                 <RouteBookmarkButton route={route} variant="card" />
-                <button
-                  type="button"
-                  className="result-action"
-                  aria-label={`Download ${route.name} as GPX`}
-                  onClick={() => downloadRoute(route)}
-                >
-                  <DownloadIcon size={16} />
-                </button>
                 <button type="button" className="result-card" onClick={() => onSelect(route.slug)}>
                   <RouteThumb route={route} />
                   <span className="result-card-top">

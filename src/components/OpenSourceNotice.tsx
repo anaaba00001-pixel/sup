@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { openImportHere } from '../lib/contribute';
 import { Modal } from './Modal';
-import { CloseIcon, DownloadIcon, GearIcon, Mark, UploadIcon } from './icons';
+import { CloseIcon, GearIcon, Mark, RouteLineIcon } from './icons';
 
 const SEEN_KEY = 'hillgpx:openSourceNoticeSeen';
 
@@ -36,25 +35,13 @@ interface Point {
 }
 
 /**
- * Three tiles that go somewhere: browse routes, how the project runs, add a
- * GPX. Each has an arrow so it reads as a link, and its one-line description
+ * Links for browsing routes and learning how the project runs. The description
  * shows underneath on hover or focus (the first one's by default).
  */
 function Points({ onClose }: { onClose: () => void }) {
   const points: Point[] = [
-    { id: 'download', icon: <DownloadIcon size={20} />, title: 'Free GPX', detail: 'Browse routes and download any of them to your watch or phone.', href: '#routes', onClick: () => onClose() },
+    { id: 'routes', icon: <RouteLineIcon size={20} />, title: 'Trail directory', detail: 'Browse hiking routes and their details.', href: '#trails', onClick: () => onClose() },
     { id: 'open', icon: <GearIcon size={18} />, title: 'How it runs', detail: 'How the project is run and paid for, in plain words.', href: '#community', onClick: () => onClose() },
-    {
-      id: 'share',
-      icon: <UploadIcon size={20} />,
-      title: 'Upload GPX',
-      detail: 'Share a route from your watch and it goes on the map for everyone.',
-      href: '#import',
-      onClick: (event) => {
-        onClose();
-        openImportHere(event);
-      },
-    },
   ];
   const [active, setActive] = useState(points[0].id);
   const current = points.find((point) => point.id === active) ?? points[0];
@@ -91,8 +78,7 @@ function CreatorNote() {
       <span className="oss-creator-photo initial" aria-hidden="true">{CREATOR.initial}</span>
       <div className="oss-creator-body">
         <blockquote>
-          GPX files for good climbs are scattered across watches, forums and paywalls. hillGPX puts them on one open map, free to
-          download. I hope every runner adds theirs.
+          Find routes and places to explore in one directory.
         </blockquote>
         <figcaption>{CREATOR.name}</figcaption>
       </div>

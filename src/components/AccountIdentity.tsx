@@ -1,12 +1,11 @@
 import { useMemo } from 'react';
 import { accountHref, type AccountView } from '../lib/accountRoute';
 import type { AuthUser, MyUpload } from '../lib/auth';
-import { openImportHere } from '../lib/contribute';
 import { useSavedPlaces, useSavedRoutes } from '../lib/saved';
 import { ContourArt } from './AccountParts';
 import { Avatar } from './Avatar';
 import { useUnits } from './UnitsContext';
-import { ChartIcon, ChevronRightIcon, GearIcon, HeartIcon, PencilIcon, RouteLineIcon, UploadIcon } from './icons';
+import { ChartIcon, ChevronRightIcon, GearIcon, HeartIcon, PencilIcon, RouteLineIcon } from './icons';
 
 function memberSince(createdAt: string): string | null {
   const date = new Date(createdAt);
@@ -82,9 +81,6 @@ export function AccountIdentity({ user, routes, view }: { user: AuthUser; routes
         ))}
       </nav>
 
-      <a className="ac-primary" href="#import" onClick={openImportHere}>
-        <UploadIcon size={18} /> Upload GPX
-      </a>
     </aside>
   );
 }

@@ -1,8 +1,6 @@
 import { Component, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import { Landing } from './components/Landing';
 import { ResultsList } from './components/ResultsList';
-import { GpxDropzone, type LoadedGpx } from './components/GpxDropzone';
-import { GpxPanel } from './components/GpxPanel';
 import { SearchBar } from './components/SearchBar';
 import { FilterBar, type BrowseMode } from './components/FilterBar';
 import { VenueDetail, VenueDetailSkeleton, VenueNotFound } from './components/VenueDetail';
@@ -15,10 +13,9 @@ import { toggleSavedPlace, useSavedPlaces } from './lib/saved';
 import { useRunPlanner } from './lib/useRunPlanner';
 import { usePanelFold } from './lib/usePanelFold';
 import { askAgain, locate, locationProblemText, NEAR_ME_OPTIONS, type LocateHint } from './lib/geolocation';
-import { NEAR_ME_RADII_M, NO_ROUTE_FILTERS, filterRoutes, linkVenues, radiusBounds, routesBounds, routesNear, routesWithin, routeIntersects, routeSlugFromHash, type RouteFilters } from './lib/routes';
+import { NEAR_ME_RADII_M, NO_ROUTE_FILTERS, filterRoutes, radiusBounds, routesBounds, routesNear, routesWithin, routeIntersects, routeSlugFromHash, type RouteFilters } from './lib/routes';
 import { boundsFromHash, regionOf } from './lib/regions';
 import { usePageTitle } from './lib/pageTitle';
-import { ElevationModel } from './lib/elevation';
 import {
   NO_FILTERS,
   boundsOf,
@@ -40,19 +37,17 @@ import type { Route, RoutePoint, Venue } from './types';
 import { ListIcon, MapIcon } from './components/icons';
 import { LocateNote } from './components/LocateNote';
 import { loadLocalRoutes } from './lib/localRoutes';
-import { logSession } from './lib/training';
 import { TrainingPanel } from './components/TrainingPanel';
 import { AccountPage } from './components/AccountPage';
 import { InfoPage, type InfoPageId } from './components/InfoPage';
 import { SettingsPage } from './components/SettingsPage';
 import { parseAccountHash } from './lib/accountRoute';
 import { UnitsProvider, useUnits } from './components/UnitsContext';
-import { Modal } from './components/Modal';
 import { useTranslation } from 'react-i18next';
 import { SiteFooter, SiteHeader } from './components/SiteChrome';
 import { errorText, fetchCommunityRoutes, fetchRoutePhotos, type RoutePhoto } from './lib/api';
 import { findOverlaps } from './lib/routeAnalysis';
-import { IMPORT_EVENT, REPORT_EVENT, ADD_PLACE_EVENT, type ReportRequest } from './lib/contribute';
+import { REPORT_EVENT, ADD_PLACE_EVENT, type ReportRequest } from './lib/contribute';
 import { ReportModal } from './components/ReportModal';
 import { AddPlaceModal } from './components/AddPlaceModal';
 import { SetPasswordModal } from './components/AuthModal';
@@ -208,7 +203,6 @@ const PLACE_ROUTE_RADIUS_M = 10_000;
 function MapApp() {
   const { t } = useTranslation();
   const [dataset, setDataset] = useState<Dataset | null>(null);
-  const [elevationModel, setElevationModel] = useState<ElevationModel | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [mapError, setMapError] = useState<string | null>(null);
 
@@ -218,12 +212,6 @@ function MapApp() {
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
   const favorites = useSavedPlaces();
   const [localRoutes] = useState<Route[]>(loadLocalRoutes);
-  const [droppedGpx, setDroppedGpx] = useState<LoadedGpx | null>(null);
-  const [gpxHoverIndex, setGpxHoverIndex] = useState<number | null>(null);
-  // The kept range of the dropped track while it is being trimmed: null means
-  // the whole file. Indices into droppedGpx.points, so map, profile and panel
-  // all talk about the same two numbers.
-  const [gpxTrim, setGpxTrim] = useState<[number, number] | null>(null);
   const [focus, setFocus] = useState<{ lng: number; lat: number; nonce: number } | null>(null);
   const [focusBounds, setFocusBounds] = useState<{ bounds: Bounds; nonce: number } | null>(null);
   const [userLocation, setUserLocation] = useState<{ lng: number; lat: number } | null>(null);
@@ -239,11 +227,9 @@ function MapApp() {
   const listScrollRef = useRef(0);
   // Small screens switch between full list and full map; wide screens show both.
   const [listOpen, setListOpen] = useState(true);
-  const [gpxOpen, setGpxOpen] = useState(() => window.location.hash === '#import');
   const [communityRoutes, setCommunityRoutes] = useState<Route[]>([]);
   // Settled (loaded or failed): a search can now tell whether a place has routes.
   const [routesReady, setRoutesReady] = useState(false);
-  const [publishedRoute, setPublishedRoute] = useState<Route | null>(null);
   const [worldPeaks, setWorldPeaks] = useState<Venue[]>(NO_VENUES);
   // A summit opened by link or favourite whose tile is not on screen.
   const [linkedPeak, setLinkedPeak] = useState<Venue | null>(null);
@@ -280,12 +266,6 @@ function MapApp() {
       .then(setDataset)
       .catch((err: unknown) => setLoadError(errorText(err)));
 
-    // A few megabytes, and only the GPX profile needs it, so the map stays
-    // fully usable while it loads — or if it never does.
-    ElevationModel.load()
-      .then(setElevationModel)
-      .catch((err: Error) => console.warn('Terrain model unavailable:', err.message));
-
     // Community routes are an addition to the committed ones; the map works without them.
     fetchCommunityRoutes()
       .then((routes) => setCommunityRoutes(routes.filter(routeInHail)))
@@ -295,24 +275,13 @@ function MapApp() {
     if (window.location.hash === '#import') history.replaceState(null, '', '#map');
   }, []);
 
-  // Other upload entry points can open the GPX dialog without changing pages.
-  useEffect(() => {
-    const open = () => setGpxOpen(true);
-    window.addEventListener(IMPORT_EVENT, open);
-    return () => window.removeEventListener(IMPORT_EVENT, open);
-  }, []);
-
   useEffect(() => {
     const onHash = () => {
       // The footer's "Routes" link while the map is already open.
       if (window.location.hash === '#routes') {
         setMode('routes');
         setSelectedSlug(null);
-        return;
       }
-      if (window.location.hash !== '#import') return;
-      setGpxOpen(true);
-      history.replaceState(null, '', '#map');
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -387,18 +356,6 @@ function MapApp() {
   }, [dataset, worldPeaks, savedPeaks, linkedPeak]);
 
   const venueTypes = useMemo(() => presentVenueTypes(allVenues), [allVenues]);
-
-  // The part of the dropped track the trim handles keep. The map still draws
-  // the whole thing so the cut is visible, but everything downstream — stats,
-  // linked places, the published route — works from this slice.
-  const gpxKeptPoints = useMemo(() => {
-    if (!droppedGpx) return null;
-    return gpxTrim ? droppedGpx.points.slice(gpxTrim[0], gpxTrim[1] + 1) : droppedGpx.points;
-  }, [droppedGpx, gpxTrim]);
-  const gpxVenueSlugs = useMemo(() => {
-    if (!droppedGpx || !gpxKeptPoints) return [];
-    return gpxTrim ? linkVenues(gpxKeptPoints, allVenues) : droppedGpx.venueSlugs;
-  }, [droppedGpx, gpxKeptPoints, gpxTrim, allVenues]);
 
   // One filtered list feeds the map, the list and the search box, so the chips
   // mean the same thing everywhere. Memoised on the filters object alone: this
@@ -475,13 +432,11 @@ function MapApp() {
     detailVenue ? detailVenue.name : detailSlug ? null : selectedRoute ? selectedRoute.name : mapHeading,
   );
 
-  // A dropped GPX wins the map over a stored route — it is what you just did.
   const activeRoutePoints: RoutePoint[] | null = useMemo(() => {
-    if (droppedGpx) return droppedGpx.points;
     if (selectedRoute) return selectedRoute.coordinates;
     if (!activeRouteSlug) return null;
     return allRoutes.find((route) => route.slug === activeRouteSlug)?.coordinates ?? null;
-  }, [droppedGpx, selectedRoute, activeRouteSlug, allRoutes]);
+  }, [selectedRoute, activeRouteSlug, allRoutes]);
 
   /**
    * Expanding the map folds the list away on wide screens (as Airbnb's
@@ -513,7 +468,6 @@ function MapApp() {
         if (listScrollRef.current === 0) rememberListScroll();
         track('route_open', slug);
         setSelectedSlug(null);
-        setDroppedGpx(null);
         setListOpen(false);
       }
     },
@@ -600,16 +554,6 @@ function MapApp() {
 
   const toggleFavorite = toggleSavedPlace;
 
-  const onPublished = useCallback((route: Route) => {
-    setCommunityRoutes((current) => [route, ...current.filter((existing) => existing.slug !== route.slug)]);
-    setPublishedRoute(route);
-    logSession({ routeName: route.name, gainM: route.gainM, distanceM: route.distanceM });
-  }, []);
-
-  const openImport = useCallback(() => {
-    setGpxOpen(true);
-  }, []);
-
   // Photos and hazards pinned along the open route, shown in the panel and as map pins.
   const [routePhotosState, setRoutePhotosState] = useState<{ slug: string; photos: RoutePhoto[] } | null>(null);
   const [photoFocus, setPhotoFocus] = useState<{ id: string; nonce: number } | null>(null);
@@ -638,19 +582,14 @@ function MapApp() {
     return venue && spotlight ? { venue, nonce: spotlight.nonce } : null;
   }, [venueBySlug, spotlight]);
   const overlapSlugs = useMemo(() => {
-    const points = droppedGpx?.points ?? selectedRoute?.coordinates;
+    const points = selectedRoute?.coordinates;
     return points ? findOverlaps(points, allRoutes, selectedRoute?.slug).map((overlap) => overlap.route.slug) : [];
-  }, [droppedGpx, selectedRoute, allRoutes]);
+  }, [selectedRoute, allRoutes]);
   // A second tap on the same place lets it go, and the map returns to the route.
   const showPassedVenue = useCallback(
     (slug: string) => setSpotlight((current) => (current?.slug === slug ? null : { slug, nonce: Date.now() })),
     [],
   );
-
-  const gpxHoverPoint: [number, number] | null =
-    droppedGpx && gpxHoverIndex != null
-      ? [droppedGpx.points[gpxHoverIndex][0], droppedGpx.points[gpxHoverIndex][1]]
-      : null;
 
   // Framing an area is a change of place, so any card still open is describing
   // somewhere you have just left. A pan already clears it; this is the same rule
@@ -723,7 +662,7 @@ function MapApp() {
     [filteredRoutes, showArea],
   );
 
-  const routeOpen = Boolean(droppedGpx || selectedRoute);
+  const routeOpen = Boolean(selectedRoute);
   const mapFullWidth = mapExpanded;
   // A route opens as a card over the map. On a split page (list left, map right)
   // "More details" docks it: it takes the left column in place of the list with
@@ -816,7 +755,7 @@ function MapApp() {
       if (gapM > 100_000) {
         setLocateHint({
           title: 'Nothing mapped near you yet',
-          text: `The nearest mapped climb is about ${Math.round(gapM / 1000)} km away. Know a hill near you? Add it with Upload GPX.`,
+          text: `The nearest mapped climb is about ${Math.round(gapM / 1000)} km away.`,
           retry: null,
         });
         setFocus({ ...here, nonce: Date.now() });
@@ -979,7 +918,7 @@ function MapApp() {
   }, [dataset, routesReady, intentNonce, handleLocate, searchArea, pickFromSearch, pickRouteFromSearch, selectRoute, allRoutes, allVenues, routeBookmarks, favorites, openVenue]);
 
   const routePanel =
-    !droppedGpx && selectedRoute ? (
+    selectedRoute ? (
     <RoutePanel
                     placement={sidebarRoute ? 'sidebar' : 'map'}
                 onToggleDock={canDock ? () => setDockedSlug(sidebarRoute ? null : selectedRouteSlug) : undefined}
@@ -1099,7 +1038,6 @@ function MapApp() {
               selectedSlug={selectedRouteSlug}
               onSelect={openRoute}
               onHover={setHoveredRouteSlug}
-              onImport={openImport}
               onShowAll={frameRoutes}
             />
             </>
@@ -1143,14 +1081,13 @@ function MapApp() {
                   }
                   setMapExpanded(!mapExpanded);
                 }}
-                injectedVenueSlugs={gpxVenueSlugs}
-                activeRouteTrim={droppedGpx ? gpxTrim : routeEdit && routeEdit.slug === selectedRouteSlug ? routeEdit.trim : null}
-                hoverPoint={gpxHoverPoint ?? routeHoverPoint}
-                onRouteHover={droppedGpx ? setGpxHoverIndex : setRouteHoverIndex}
-                routePanelOpen={Boolean(droppedGpx || selectedRoute)}
+                activeRouteTrim={routeEdit && routeEdit.slug === selectedRouteSlug ? routeEdit.trim : null}
+                hoverPoint={routeHoverPoint}
+                onRouteHover={setRouteHoverIndex}
+                routePanelOpen={Boolean(selectedRoute)}
                 spotlight={spotlightTarget}
                 overlapSlugs={overlapSlugs}
-                routePhotos={droppedGpx ? NO_PHOTOS : routePhotos}
+                routePhotos={routePhotos}
                 photoFocus={photoFocus}
                 favorites={favorites}
                 onToggleFavorite={toggleFavorite}
@@ -1190,35 +1127,10 @@ function MapApp() {
 
             {!sidebarRoute && routePanel}
 
-            {droppedGpx && (
-              <GpxPanel
-                key={droppedGpx.fingerprint}
-                loaded={droppedGpx}
-                venuesBySlug={venueBySlug}
-                allRoutes={allRoutes}
-                venueSlugs={gpxVenueSlugs}
-                trim={gpxTrim}
-                onTrimChange={setGpxTrim}
-                hoverIndex={gpxHoverIndex}
-                onHoverIndex={setGpxHoverIndex}
-                onClose={() => {
-                  setDroppedGpx(null);
-                  setPublishedRoute(null);
-                  setGpxHoverIndex(null);
-                  setGpxTrim(null);
-                  setSpotlight(null);
-                }}
-                onPublished={onPublished}
-                published={publishedRoute}
-                spotlightSlug={spotlight?.slug ?? null}
-                onShowVenue={showPassedVenue}
-                onShowRoute={selectRoute}
-              />
-            )}
           </div>
         )}
 
-        {!(selectedVenue && !listOpen) && !((droppedGpx || selectedRoute) && !listOpen) && (
+        {!(selectedVenue && !listOpen) && !(selectedRoute && !listOpen) && (
           <button type="button" className="view-toggle" onClick={() => setListOpen((v) => !v)}>
             {listOpen ? (
               <>
@@ -1245,32 +1157,6 @@ function MapApp() {
             onToggleFavorite={() => toggleFavorite(detailVenue.slug)}
             allVenues={allVenues}
           />
-        )}
-
-        {gpxOpen && (
-          <Modal title="رفع ملف GPX" onClose={() => setGpxOpen(false)}>
-            <GpxDropzone
-              elevationModel={elevationModel}
-              venues={allVenues}
-              existingRoutes={allRoutes}
-              onShowExisting={(slug) => {
-                setGpxOpen(false);
-                selectRoute(slug);
-              }}
-              onLoaded={(loaded) => {
-                setSelectedRouteSlug(null);
-                setSelectedSlug(null);
-                setPublishedRoute(null);
-                setDroppedGpx(loaded);
-                setGpxHoverIndex(null);
-                setGpxTrim(null);
-                setSpotlight(null);
-                setGpxOpen(false);
-                setListOpen(false);
-                if (detailSlug) closeDetail();
-              }}
-            />
-          </Modal>
         )}
 
       </main>

@@ -126,7 +126,6 @@ interface MapViewProps {
    */
   focusBounds?: { bounds: Bounds; nonce: number } | null;
   mapExpanded: boolean;
-  injectedVenueSlugs: string[];
   hoverPoint: [number, number] | null;
   onRouteHover: (index: number | null) => void;
   routePanelOpen: boolean;
@@ -596,7 +595,6 @@ export function MapView({
   focusBounds,
   mapExpanded,
   onToggleExpand,
-  injectedVenueSlugs,
   hoverPoint,
   onRouteHover,
   routePanelOpen,
@@ -650,8 +648,6 @@ export function MapView({
   onMapErrorRef.current = onMapError;
   const userLocationRef = useRef(userLocation);
   userLocationRef.current = userLocation;
-  const injectedVenueSlugsRef = useRef(injectedVenueSlugs);
-  injectedVenueSlugsRef.current = injectedVenueSlugs;
   const activeRouteRef = useRef(activeRoute);
   activeRouteRef.current = activeRoute;
   const onRouteHoverRef = useRef(onRouteHover);
@@ -899,7 +895,6 @@ export function MapView({
       for (const slug of [
         hoveredSlugRef.current,
         selectedSlugRef.current,
-        ...injectedVenueSlugsRef.current,
       ]) {
         if (!slug) continue;
         const venue = venueBySlugRef.current.get(slug);
@@ -1047,7 +1042,7 @@ export function MapView({
       units,
     });
     markersRef.current.layout();
-  }, [selectedSlug, hoveredSlug, injectedVenueSlugs, units, ready]);
+  }, [selectedSlug, hoveredSlug, units, ready]);
 
   useEffect(() => {
     expandControlRef.current?.update(mapExpanded);

@@ -128,7 +128,7 @@ export function TrainingPanel() {
         {recent.length === 0 ? (
           <div className="training-empty">
             <p>No sessions logged yet.</p>
-            <p className="muted">Drop a GPX on the map and save it to this device to log your first session.</p>
+            <p className="muted">Your recorded sessions will appear here.</p>
           </div>
         ) : (
           <ul className="training-sessions">

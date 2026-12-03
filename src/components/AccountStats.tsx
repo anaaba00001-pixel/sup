@@ -1,10 +1,9 @@
 import { useMemo } from 'react';
 import { accountHref, type StatsTab } from '../lib/accountRoute';
 import type { MyUpload } from '../lib/auth';
-import { openImportHere } from '../lib/contribute';
 import { ContourArt, LinkTabs, Panel, pluralise } from './AccountParts';
 import { useUnits } from './UnitsContext';
-import { ArrowLeftIcon, UploadIcon } from './icons';
+import { ArrowLeftIcon } from './icons';
 
 interface Props {
   routes: MyUpload[] | null;
@@ -72,9 +71,6 @@ export function AccountStats({ routes, error, onRetry, tab }: Props) {
         {head}
         <div className="ac-empty">
           <p className="ac-empty-line">Your climbing adds up here</p>
-          <a className="ac-btn primary" href="#import" onClick={openImportHere}>
-            <UploadIcon size={16} /> Upload a GPX file
-          </a>
         </div>
       </Panel>
     );

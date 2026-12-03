@@ -15,7 +15,6 @@ export interface HailTrail {
   elevationGainM: number | null;
   image: string;
   sourceUrl: string;
-  gpxUrl?: string;
   description?: string;
   latitude?: number;
   longitude?: number;
@@ -26,9 +25,9 @@ export interface HailTrail {
 }
 
 const FEATURED_HAIL_TRAILS = [
-  { slug: 'uqda', name: 'مسار عقدة', area: 'عقدة، حائل', distanceKm: 5, difficulty: 'متوسط', startPoint: 'عقدة — تُحدّد النقطة الدقيقة بعد استيراد ملف GPX', elevationGainM: null, image: MISSING_PLACE_IMAGE, sourceUrl: 'https://spa.gov.sa/ar/w2736417' },
-  { slug: 'abu-alhol', name: 'مسار أبو الهول', area: 'منطقة حائل', distanceKm: 5, difficulty: 'متوسط', startPoint: 'تُحدّد نقطة البداية بعد استيراد ملف GPX الموثّق', elevationGainM: null, image: MISSING_PLACE_IMAGE, sourceUrl: 'https://spa.gov.sa/ar/w2736417' },
-  { slug: 'tawaran', name: 'مسار توارن', area: 'توارن، حائل', distanceKm: 6, difficulty: 'متوسط', startPoint: 'توارن — تُحدّد النقطة الدقيقة بعد استيراد ملف GPX', elevationGainM: null, image: MISSING_PLACE_IMAGE, sourceUrl: 'https://spa.gov.sa/ar/w2736417' },
+  { slug: 'uqda', name: 'مسار عقدة', area: 'عقدة، حائل', distanceKm: 5, difficulty: 'متوسط', startPoint: 'عقدة — تُحدّد النقطة الدقيقة بعد التحقق من بيانات المسار', elevationGainM: null, image: MISSING_PLACE_IMAGE, sourceUrl: 'https://spa.gov.sa/ar/w2736417' },
+  { slug: 'abu-alhol', name: 'مسار أبو الهول', area: 'منطقة حائل', distanceKm: 5, difficulty: 'متوسط', startPoint: 'تُحدّد نقطة البداية بعد التحقق من بيانات المسار', elevationGainM: null, image: MISSING_PLACE_IMAGE, sourceUrl: 'https://spa.gov.sa/ar/w2736417' },
+  { slug: 'tawaran', name: 'مسار توارن', area: 'توارن، حائل', distanceKm: 6, difficulty: 'متوسط', startPoint: 'توارن — تُحدّد النقطة الدقيقة بعد التحقق من بيانات المسار', elevationGainM: null, image: MISSING_PLACE_IMAGE, sourceUrl: 'https://spa.gov.sa/ar/w2736417' },
 ] satisfies Omit<HailTrail, 'placeType' | 'trailType' | 'activities'>[];
 
 export const HAIL_TRAILS: readonly HailTrail[] = FEATURED_HAIL_TRAILS.map((trail) => ({
@@ -135,7 +134,6 @@ export async function loadHailTrails(): Promise<HailTrail[]> {
       elevationGainM: gain,
       image: imageUses.get(at(row, 'صورة الغلاف أو ملف الصور')) === 1 ? at(row, 'صورة الغلاف أو ملف الصور') : MISSING_PLACE_IMAGE,
       sourceUrl: at(row, 'المصدر أو جهة التأكيد') || at(row, 'رابط الخريطة المرجعي'),
-      gpxUrl: at(row, 'رابط تنزيل GPX') || undefined,
       description,
       latitude: latitude ?? undefined,
       longitude: longitude ?? undefined,

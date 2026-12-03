@@ -10,7 +10,7 @@ import { MapIcon, SearchIcon } from './icons';
 const STEPS = [
   { x: 83.3, y: 60, title: 'ابحث عن مكان', text: 'اختر مسارًا موثقًا داخل منطقة حائل.' },
   { x: 50, y: 40, title: 'تحقق من المسار', text: 'المسافة ومقدار الصعود ومخطط الارتفاع الكامل قبل الانطلاق.' },
-  { x: 16.7, y: 72, title: 'نزّل ملف GPX', text: 'نزّله إلى ساعتك عندما يكون الملف الموثق متوفرًا.' },
+  { x: 16.7, y: 72, title: 'راجع نقطة البداية', text: 'راجع موقع بداية المسار ومصدر بياناته قبل الزيارة.' },
 ];
 
 /** A ridge from the start (left, low) through the three steps to the summit flag (right, high). */
@@ -115,7 +115,7 @@ export function TrailHero() {
           ليكن <span>الدرب</span> رفيقك
         </h1>
         <p className="trail-hero-lead">
-          اكتشف تلال ومسارات مدينة حائل، مع ملفات GPX مجانية وبيانات ارتفاع دقيقة.
+          اكتشف تلال ومسارات مدينة حائل، وتعرّف على المسافة والصعوبة ومقدار الصعود عند توفرها.
         </p>
         <div className="trail-hero-actions">
           <a className="btn btn-dark" href="#trails">

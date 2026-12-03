@@ -4,9 +4,8 @@ import { ROUTE_GOALS, computeCoverage, formatShare, routeGoal, type Coverage } f
 import { prefersReducedMotion } from '../lib/dom';
 import { loadDataset } from '../lib/venues';
 import { loadPeakIndex } from '../lib/worldPeaks';
-import { CheckIcon, UploadIcon } from './icons';
+import { CheckIcon } from './icons';
 import { CategoryIcon } from './FilterBar';
-import { openImportHere } from '../lib/contribute';
 import { Modal } from './Modal';
 
 /** Coverage numbers, loaded once and shared by everything that shows them. */
@@ -134,32 +133,14 @@ function Meter({ label, count, share }: { label: string; count: number; share: n
 
 /**
  * The one "what's mapped" sheet, opened from the footer's Explore column:
- * the community route goal as a ring and a row of milestones,
- * then how much of the map is filled in. Without `onUpload`, "Upload GPX"
- * follows the #import link like the header button does.
+ * with the community route goal, milestones, and map coverage.
  */
-export function CoverageModal({ coverage, onClose, onUpload }: { coverage: Coverage; onClose: () => void; onUpload?: () => void }) {
+export function CoverageModal({ coverage, onClose }: { coverage: Coverage; onClose: () => void }) {
   const { routes, goal, remaining, share } = routeGoal(coverage.routes);
-  const cta = (
-    <>
-      <UploadIcon size={16} />
-      رفع ملف GPX
-    </>
-  );
   return (
     <Modal
       title="ما الذي تم توثيقه؟"
       onClose={onClose}
-      footer={
-        <>
-          <span className="cov-foot-note">جميع المسارات متاحة للتنزيل مجانًا.</span>
-          {onUpload ? (
-            <button type="button" className="btn btn-accent" onClick={onUpload}>{cta}</button>
-          ) : (
-            <a className="btn btn-accent" href="#import" onClick={(event) => { onClose(); openImportHere(event); }}>{cta}</a>
-          )}
-        </>
-      }
     >
       <section className="cov-hero" aria-label="هدف المجتمع">
         <GoalRing routes={routes} goal={goal} share={share} />
@@ -169,7 +150,7 @@ export function CoverageModal({ coverage, onClose, onUpload }: { coverage: Cover
             متبقي {remaining.toLocaleString('ar-SA')} مسار
           </strong>
           <p>
-            تمت مشاركة {routes.toLocaleString('ar-SA')} من أصل {goal.toLocaleString('ar-SA')} مسار GPX حتى الآن. شارك مسارًا من ساعتك ليظهر على الخريطة للجميع.
+            تمت مشاركة {routes.toLocaleString('ar-SA')} من أصل {goal.toLocaleString('ar-SA')} مسارًا حتى الآن.
           </p>
         </div>
         <svg className="cov-hero-ridge" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">
@@ -197,7 +178,7 @@ export function CoverageModal({ coverage, onClose, onUpload }: { coverage: Cover
         </div>
       </div>
 
-      <Meter label="أماكن يتوفر لها ملف GPX" count={coverage.placesWithRoutes} share={coverage.gpxShare} />
+      <Meter label="أماكن مرتبطة بمسارات" count={coverage.placesWithRoutes} share={coverage.gpxShare} />
       <Meter label="أماكن تتوفر لها صورة" count={coverage.placesWithPhotos} share={coverage.photoShare} />
       <div className="coverage-row">
         <span>المراجعات</span>
