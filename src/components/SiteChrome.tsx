@@ -72,8 +72,6 @@ export function SiteFooter({ openSourcePill = false }: { openSourcePill?: boolea
             <h3>{t('navigation.project')}</h3>
             <a href="#about">عن المشروع</a>
             <a href="#sources">المصادر</a>
-            <a href="#community">{t('navigation.community')}</a>
-            <a href="#data">{t('navigation.data')}</a>
           </div>
           <div>
             <h3>{t('navigation.about')}</h3>
