@@ -4,6 +4,8 @@ import type { VenueType } from '../types';
 import { SiteFooter, SiteHeader } from './SiteChrome';
 import { openMapWith } from '../lib/mapIntent';
 import { TrailPicker } from './TrailPicker';
+import { TrailStartVerification } from './TrailStartVerification';
+import { PILOT_TRAIL_SLUG, verifiedTrailStarts } from '../data/verifiedTrailStarts';
 
 function TrailFacts({ distanceKm, difficulty, elevationGainM }: { distanceKm: number; difficulty: string; elevationGainM?: number | null }) {
   return <dl className="hail-trail-facts"><div><dt>المسافة</dt><dd>{distanceKm > 0 ? `${distanceKm.toLocaleString('ar-SA')} كم` : 'غير متوفرة'}</dd></div><div><dt>الصعوبة</dt><dd>{difficulty}</dd></div><div><dt>الصعود</dt><dd>{elevationGainM == null ? 'غير متوفر' : `${elevationGainM.toLocaleString('ar-SA')} م`}</dd></div></dl>;
@@ -79,6 +81,10 @@ export function HailTrails() {
   }, []);
   const selectedSlug = hash.startsWith('#trail/') ? decodeURIComponent(hash.slice('#trail/'.length)) : null;
   const selected = selectedSlug ? trails.find((trail) => trail.slug === selectedSlug) ?? null : null;
+  const isVerificationPilot = selected?.slug === PILOT_TRAIL_SLUG;
+  const verifiedStart = isVerificationPilot ? verifiedTrailStarts[PILOT_TRAIL_SLUG] : undefined;
+  const startLatitude = verifiedStart?.latitude ?? selected?.latitude;
+  const startLongitude = verifiedStart?.longitude ?? selected?.longitude;
   const visibleTrails = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase('ar');
     const groupTypes = PLACE_GROUPS.find((group) => group.id === placeGroup)?.types ?? [];
@@ -130,12 +136,21 @@ export function HailTrails() {
               <section className="hail-detail-access" aria-labelledby="trail-access-title">
                 <h2 id="trail-access-title">المصدر وطريقة الوصول</h2>
               <dl className="hail-detail-list">
-                <div><dt>نقطة البداية</dt><dd>{selected.startPoint}</dd></div>
+                <div>
+                  <dt>نقطة البداية</dt>
+                  <dd>{verifiedStart ? <bdi dir="ltr">{verifiedStart.latitude}, {verifiedStart.longitude}</bdi> : selected.startPoint}</dd>
+                  {isVerificationPilot && (verifiedStart ? (
+                    <small>نقطة بداية مؤكدة ميدانيًا · آخر مراجعة <time dateTime={verifiedStart.reviewedOn}>{verifiedStart.reviewedOn}</time></small>
+                  ) : (
+                    <small>من بيانات التسجيل · التحقق الميداني قيد الانتظار</small>
+                  ))}
+                </div>
                 {selected.durationMinutes != null && <div><dt>المدة</dt><dd>{selected.durationMinutes.toLocaleString('ar-SA')} دقيقة</dd></div>}
               </dl>
+              {isVerificationPilot && <TrailStartVerification key={selected.slug} trail={selected} />}
               <div className="hail-detail-actions">
                 <a className="btn btn-light" href={selected.sourceUrl} target="_blank" rel="noreferrer">مصدر المعلومات</a>
-                {selected.latitude != null && selected.longitude != null && <a className="btn btn-dark" href={`https://www.google.com/maps/dir/?api=1&destination=${selected.latitude},${selected.longitude}`} target="_blank" rel="noreferrer">الاتجاهات إلى نقطة البداية</a>}
+                {startLatitude != null && startLongitude != null && <a className="btn btn-dark" href={`https://www.google.com/maps/dir/?api=1&destination=${startLatitude},${startLongitude}`} target="_blank" rel="noreferrer">الاتجاهات إلى نقطة البداية</a>}
               </div>
               </section>
               {selectedRecordings.length > 1 && <section className="hail-recordings"><h2>تسجيلات هذا المكان</h2><p>لكل تسجيل مسافة ونقطة بداية بحسب مصدره.</p>{selectedRecordings.map((recording) => <article key={recording.slug}><strong>{recording.distanceKm > 0 ? `${recording.distanceKm.toLocaleString('ar-SA')} كم` : 'مسافة غير موثقة'}</strong><span>{sourceLabel(recording.sourceUrl)} · البداية: {recording.startPoint} · {recording.trailType ? TRAIL_TYPE_LABEL[recording.trailType] : 'نوع المسار قيد التحقق'}</span><a href={`#trail/${recording.slug}`}>عرض التسجيل</a></article>)}</section>}
