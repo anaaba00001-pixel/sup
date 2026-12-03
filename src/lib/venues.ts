@@ -3,7 +3,6 @@ import { fetchRouteDownloads } from './api';
 import { haversineM } from './elevation';
 import { formatDistanceIn, type Units } from './units';
 import { routeInHail, venueInHail } from './cityScope';
-import { loadHailTrails } from '../data/hailTrails';
 
 const FAVORITES_KEY = 'hillgpx:favorites';
 /** Bookmarked route slugs, kept apart from place favourites and from GPX files saved on the device. */
@@ -177,28 +176,11 @@ export function loadDataset(baseUrl = DATA_BASE): Promise<Dataset> {
 }
 
 async function fetchDataset(baseUrl: string): Promise<Dataset> {
-  const [venueData, routeData, hailTrails] = await Promise.all([
+  const [venueData, routeData] = await Promise.all([
     fetchJson<VenueDataset>(`${baseUrl}/venues.json`),
     fetchJson<RouteDataset>(`${baseUrl}/routes.json`),
-    loadHailTrails().catch(() => []),
   ]);
-
-  const trailVenues: Venue[] = hailTrails.flatMap((trail) => {
-    if (trail.latitude == null || trail.longitude == null) return [];
-    return [{
-      slug: `hail-trail-${trail.slug}`,
-      name: trail.name,
-      type: trail.placeType ?? 'hill',
-      lat: trail.latitude,
-      lng: trail.longitude,
-      gainM: trail.elevationGainM,
-      elevationSource: 'community',
-      routeSlugs: [],
-      notes: trail.description,
-      photo: trail.image ? { file: trail.image, sourceUrl: trail.sourceUrl, source: 'دليل مسارات حائل' } : undefined,
-    } satisfies Venue];
-  });
-  const venues = [...venueData.venues.filter(venueInHail), ...trailVenues];
+  const venues = venueData.venues.filter(venueInHail);
   const routes = routeData.routes.filter(routeInHail);
 
   // Public download counts ride along; no API (Pages build) just skips them.

@@ -131,6 +131,7 @@ export function HailTrails() {
               {selectedRecordings.length > 1 && <section className="hail-recordings"><h2>تسجيلات هذا المكان</h2><p>لكل تسجيل مسافة ونقطة بداية بحسب مصدره.</p>{selectedRecordings.map((recording) => <article key={recording.slug}><strong>{recording.distanceKm > 0 ? `${recording.distanceKm.toLocaleString('ar-SA')} كم` : 'مسافة غير موثقة'}</strong><span>{sourceLabel(recording.sourceUrl)} · البداية: {recording.startPoint} · {recording.trailType ? TRAIL_TYPE_LABEL[recording.trailType] : 'نوع المسار قيد التحقق'}</span><a href={`#trail/${recording.slug}`}>عرض التسجيل</a></article>)}</section>}
               <div className="hail-detail-actions">
                 <a className="btn btn-light" href={selected.sourceUrl} target="_blank" rel="noreferrer">عرض المصدر الرسمي</a>
+                {selected.latitude != null && selected.longitude != null && <a className="btn btn-dark" href={`https://www.google.com/maps/dir/?api=1&destination=${selected.latitude},${selected.longitude}`} target="_blank" rel="noreferrer">الاتجاهات إلى نقطة البداية</a>}
               </div>
             </div>
           </article>
@@ -141,6 +142,10 @@ export function HailTrails() {
               <p>{trails.length.toLocaleString('ar-SA')} مسارًا مراجعًا يمكنك تصفحها محليًا، ثم افتح الخريطة فقط عندما تحتاجها.</p>
               <div className="hail-catalog-actions"><a className="btn btn-light" href="#map">خريطة الأماكن</a><button className="btn btn-light" type="button" onClick={() => openMapWith({ kind: 'near-me' })}>بالقرب مني</button></div>
               <label className="hail-trail-search"><span>ابحث في المسارات</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="مثال: عقدة أو توارن" /></label>
+              <div className="hail-quick-filters" aria-label="فلاتر المسارات الأساسية">
+                <label>المسافة<select value={distance} onChange={(event) => setDistance(event.target.value as DistanceFilter)}><option value="all">كل المسافات</option><option value="short">أقل من 3 كم</option><option value="medium">من 3 إلى 7 كم</option><option value="long">أكثر من 7 كم</option></select></label>
+                <label>الصعوبة<select value={difficulty} onChange={(event) => setDifficulty(event.target.value as HailDifficulty | 'all')}><option value="all">كل المستويات</option>{DIFFICULTIES.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+              </div>
               <div className="hail-place-groups" aria-label="تصنيف المكان">
                 {PLACE_GROUPS.map((group) => <button key={group.id} type="button" className={placeGroup === group.id ? 'on' : ''} onClick={() => setPlaceGroup(group.id)}>{group.label}</button>)}
               </div>
@@ -148,8 +153,6 @@ export function HailTrails() {
                 <summary>التصفية</summary>
                 <div className="hail-filter-grid">
                   <label>النشاط<select value={activity} onChange={(event) => setActivity(event.target.value as HailActivity | 'all')}><option value="all">كل الأنشطة</option>{ACTIVITIES.map((item) => <option key={item} value={item}>{ACTIVITY_LABEL[item]}</option>)}</select></label>
-                  <label>الصعوبة<select value={difficulty} onChange={(event) => setDifficulty(event.target.value as HailDifficulty | 'all')}><option value="all">كل المستويات</option>{DIFFICULTIES.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
-                  <label>المسافة<select value={distance} onChange={(event) => setDistance(event.target.value as DistanceFilter)}><option value="all">كل المسافات</option><option value="short">أقل من 3 كم</option><option value="medium">من 3 إلى 7 كم</option><option value="long">أكثر من 7 كم</option></select></label>
                   <label>المدة<select value={duration} onChange={(event) => setDuration(event.target.value as RangeFilter)}><option value="all">كل المدد</option><option value="low">أقل من ساعة</option><option value="medium">من ساعة إلى 3 ساعات</option><option value="high">أكثر من 3 ساعات</option></select></label>
                   <label>مقدار الصعود<select value={gain} onChange={(event) => setGain(event.target.value as RangeFilter)}><option value="all">كل الارتفاعات</option><option value="low">خفيف، أقل من 150 م</option><option value="medium">متوسط، 150–400 م</option><option value="high">مرتفع، أكثر من 400 م</option></select></label>
                   <label>التوفر<select value={availability} onChange={(event) => setAvailability(event.target.value as typeof availability)}><option value="all">الكل</option><option value="photo">توجد صورة موثقة</option><option value="start">نقطة بداية موثقة</option></select></label>

@@ -33,6 +33,11 @@ export function SiteHeader({ center, sticky = false }: { center?: ReactNode; sti
       <div className="site-header-row">
         <div className="site-header-left">
           <Wordmark />
+          <nav className="primary-nav" aria-label="التنقل الرئيسي">
+            <a href="#">الرئيسية</a>
+            <a href="#map">الأماكن</a>
+            <a href="#trails">المسارات</a>
+          </nav>
         </div>
         <div className="site-header-center">{center}</div>
         <div className="site-header-right">

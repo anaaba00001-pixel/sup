@@ -118,13 +118,13 @@ export function TrailHero() {
           اكتشف تلال ومسارات مدينة حائل، وتعرّف على المسافة والصعوبة ومقدار الصعود عند توفرها.
         </p>
         <div className="trail-hero-actions">
-          <a className="btn btn-dark" href="#trails">
+          <a className="btn btn-dark" href="#map">
             <SearchIcon size={16} />
-            استكشف المسارات
+            استكشف الأماكن
           </a>
-          <a className="btn btn-light" href="#map">
+          <a className="btn btn-light" href="#trails">
             <MapIcon size={16} />
-            عرض الخريطة
+            تصفّح المسارات
           </a>
         </div>
 

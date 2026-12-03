@@ -3045,6 +3045,9 @@
   gap: 8px;
   min-width: 0;
 }
+.primary-nav { display: flex; align-items: center; gap: 4px; margin-inline-start: 10px; }
+.primary-nav a { padding: 7px 10px; border-radius: 999px; color: var(--ink-2); font-size: 16px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.primary-nav a:hover { background: var(--bg-raised); color: var(--accent); }
 .site-header-right {
   justify-content: flex-end;
 }
@@ -3120,6 +3123,9 @@
   .site-header .wordmark-text {
     display: none;
   }
+  .primary-nav { position: fixed; inset-inline: 12px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 40; justify-content: space-around; margin: 0; padding: 6px; border: 1px solid var(--hairline); border-radius: 18px; background: rgba(255,255,255,.96); box-shadow: 0 8px 28px rgba(0,0,0,.14); }
+  .primary-nav a { flex: 1; text-align: center; }
+  .home, .app { padding-bottom: 76px; }
   .site-header-cta {
     width: 38px;
     padding: 0;
@@ -9458,6 +9464,10 @@ html:has(.ac) {
 .hail-recordings { margin-block: 28px; padding: 20px; border: 1px solid rgba(6,79,93,.18); border-radius: 18px; background: #f7fbfb; }
 .hail-recordings article { display: grid; gap: 4px; padding-block: 12px; border-top: 1px solid rgba(6,79,93,.12); }
 .hail-recordings article span { color: #53686c; }
+.hail-quick-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); justify-content: center; gap: 12px; margin: 16px 0; }
+.hail-quick-filters label { display: grid; gap: 5px; color: #31565d; font-weight: 700; text-align: start; }
+.hail-quick-filters select { min-height: 44px; padding: 6px 12px; border: 1px solid rgba(6,79,93,.2); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; }
+@media (max-width: 520px) { .hail-quick-filters { grid-template-columns: 1fr 1fr; } }
 .hail-detail-body { max-width: 720px; margin: auto; }
 .hail-detail-list { display: grid; gap: 10px; margin: 20px 0; }
 .hail-gpx-pending { align-self: center; padding: 10px 14px; color: #68736b; }
