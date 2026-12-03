@@ -33,6 +33,7 @@ const PILOT_TRAILS = [
 ];
 
 export function TrailPicker({ trails }: { trails: readonly HailTrail[] }) {
+  const [open, setOpen] = useState(false);
   const [results, setResults] = useState<typeof PILOT_TRAILS | null>(null);
 
   function findTrails(event: FormEvent<HTMLFormElement>) {
@@ -52,10 +53,10 @@ export function TrailPicker({ trails }: { trails: readonly HailTrail[] }) {
   }
 
   return (
-    <section className="hail-catalog-heading" aria-labelledby="trail-picker-title">
+    <section className={`trail-picker${open ? ' open' : ''}`} aria-labelledby="trail-picker-title">
+      <button className="btn btn-dark trail-picker-toggle" type="button" aria-expanded={open} onClick={() => setOpen((current) => !current)}>رشّح لي مسارًا</button>
+      {open && <div className="trail-picker-panel">
       <h2 id="trail-picker-title">وش المسار اللي يناسبني؟</h2>
-      <p>اختاري تفضيلاتك. نرتّب المسارات المطابقة من الأقل صعودًا.</p>
-
       <form onSubmit={findTrails}>
         <div className="hail-quick-filters">
           <label>
@@ -84,7 +85,7 @@ export function TrailPicker({ trails }: { trails: readonly HailTrail[] }) {
             </select>
           </label>
         </div>
-        <button className="btn btn-dark" type="submit">رشّح لي مسارًا</button>
+        <button className="btn btn-light" type="submit">اعرض النتائج</button>
       </form>
 
       <p role="status">
@@ -115,6 +116,7 @@ export function TrailPicker({ trails }: { trails: readonly HailTrail[] }) {
           ))}
         </ol>
       ) : null}
+      </div>}
     </section>
   );
 }

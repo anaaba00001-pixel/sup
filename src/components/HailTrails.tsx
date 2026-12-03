@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { HAIL_TRAILS, MISSING_PLACE_IMAGE, loadHailTrails, type HailActivity, type HailDifficulty, type HailTrail, type HailTrailType } from '../data/hailTrails';
+import { HAIL_TRAILS, MISSING_PLACE_IMAGE, loadHailTrails, type HailDifficulty, type HailTrail, type HailTrailType } from '../data/hailTrails';
 import type { VenueType } from '../types';
 import { SiteFooter, SiteHeader } from './SiteChrome';
 import { openMapWith } from '../lib/mapIntent';
@@ -30,11 +30,6 @@ const TRAIL_TYPE_LABEL: Record<HailTrailType, string> = {
   mountain: 'مسار جبلي', wadi: 'مسار وادٍ', desert: 'مسار صحراوي أو رملي', rock: 'مسار صخري',
   heritage: 'مسار تراثي', family: 'مسار عائلي قصير', training: 'مسار تدريبي', mixed: 'مسار متعدد البيئات',
 };
-const ACTIVITY_LABEL: Record<HailActivity, string> = {
-  walk: 'مشي', hiking: 'هايكنق', trail_running: 'جري جبلي', mountain_biking: 'دراجات جبلية',
-  climbing: 'تسلق', camping: 'تخييم', nature: 'تصوير ومشاهدة طبيعة',
-};
-const ACTIVITIES = Object.keys(ACTIVITY_LABEL) as HailActivity[];
 const DIFFICULTIES: HailDifficulty[] = ['سهل', 'متوسط', 'صعب', 'خبير', 'قيد التحقق'];
 
 function placeKey(name: string): string {
@@ -60,12 +55,9 @@ export function HailTrails() {
   const [query, setQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState(TRAILS_PAGE_SIZE);
   const [placeGroup, setPlaceGroup] = useState<PlaceGroup>('all');
-  const [activity, setActivity] = useState<HailActivity | 'all'>('all');
   const [difficulty, setDifficulty] = useState<HailDifficulty | 'all'>('all');
   const [distance, setDistance] = useState<DistanceFilter>('all');
   const [duration, setDuration] = useState<RangeFilter>('all');
-  const [gain, setGain] = useState<RangeFilter>('all');
-  const [availability, setAvailability] = useState<'all' | 'photo' | 'start'>('all');
   const [hash, setHash] = useState(() => window.location.hash);
   useEffect(() => {
     const syncHash = () => setHash(window.location.hash);
@@ -85,7 +77,6 @@ export function HailTrails() {
     return trails.filter((trail) => {
       if (needle && !`${trail.name} ${trail.area} ${trail.description ?? ''}`.toLocaleLowerCase('ar').includes(needle)) return false;
       if (groupTypes.length && !groupTypes.includes(trail.placeType ?? 'hill')) return false;
-      if (activity !== 'all' && !trail.activities?.includes(activity)) return false;
       if (difficulty !== 'all' && trail.difficulty !== difficulty) return false;
       if (distance === 'short' && !(trail.distanceKm > 0 && trail.distanceKm < 3)) return false;
       if (distance === 'medium' && !(trail.distanceKm >= 3 && trail.distanceKm <= 7)) return false;
@@ -93,15 +84,10 @@ export function HailTrails() {
       if (duration === 'low' && !(trail.durationMinutes != null && trail.durationMinutes < 60)) return false;
       if (duration === 'medium' && !(trail.durationMinutes != null && trail.durationMinutes >= 60 && trail.durationMinutes <= 180)) return false;
       if (duration === 'high' && !(trail.durationMinutes != null && trail.durationMinutes > 180)) return false;
-      if (gain === 'low' && !(trail.elevationGainM != null && trail.elevationGainM < 150)) return false;
-      if (gain === 'medium' && !(trail.elevationGainM != null && trail.elevationGainM >= 150 && trail.elevationGainM <= 400)) return false;
-      if (gain === 'high' && !(trail.elevationGainM != null && trail.elevationGainM > 400)) return false;
-      if (availability === 'photo' && trail.image === MISSING_PLACE_IMAGE) return false;
-      if (availability === 'start' && (trail.latitude == null || trail.longitude == null)) return false;
       return true;
     });
-  }, [activity, availability, difficulty, distance, duration, gain, placeGroup, query, trails]);
-  useEffect(() => setVisibleCount(TRAILS_PAGE_SIZE), [activity, availability, difficulty, distance, duration, gain, placeGroup, query]);
+  }, [difficulty, distance, duration, placeGroup, query, trails]);
+  useEffect(() => setVisibleCount(TRAILS_PAGE_SIZE), [difficulty, distance, duration, placeGroup, query]);
   const shownTrails = visibleTrails.slice(0, visibleCount);
   const groupedTrails = useMemo(() => {
     const groups = new Map<string, HailTrail[]>();
@@ -144,28 +130,33 @@ export function HailTrails() {
         ) : (
           <>
             <header className="hail-catalog-heading">
-              <p className="hail-eyebrow">دليل محلي يعمل من دون إذن الموقع</p><h1>مسارات الهايكنق في حائل</h1>
-              <p>{trails.length.toLocaleString('ar-SA')} مسارًا مراجعًا يمكنك تصفحها محليًا، ثم افتح الخريطة فقط عندما تحتاجها.</p>
-              <div className="hail-catalog-actions"><a className="btn btn-light" href="#map">خريطة الأماكن</a><button className="btn btn-light" type="button" onClick={() => openMapWith({ kind: 'near-me' })}>بالقرب مني</button></div>
+              <h1>مسارات حائل</h1>
+              <TrailPicker trails={trails} />
             </header>
-            <TrailPicker trails={trails} />
             <section className="hail-all-trails" aria-labelledby="all-trails-title">
-              <h2 id="all-trails-title">جميع المسارات</h2>
-              <label className="hail-trail-search"><span>ابحث في المسارات</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="مثال: عقدة أو توارن" /></label>
-              <details className="hail-filters">
-                <summary>تصفية</summary>
+              <h2 id="all-trails-title" className="visually-hidden">جميع المسارات</h2>
+              <div className="hail-search-row">
+                <label className="hail-trail-search"><span className="visually-hidden">ابحث في المسارات</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث عن مسار…" /></label>
+                <details className="hail-filters">
+                <summary>تصفية <span aria-hidden="true">▾</span></summary>
                 <div className="hail-filter-grid">
                   <label>المسافة<select value={distance} onChange={(event) => setDistance(event.target.value as DistanceFilter)}><option value="all">كل المسافات</option><option value="short">أقل من 3 كم</option><option value="medium">من 3 إلى 7 كم</option><option value="long">أكثر من 7 كم</option></select></label>
                   <label>الصعوبة<select value={difficulty} onChange={(event) => setDifficulty(event.target.value as HailDifficulty | 'all')}><option value="all">كل المستويات</option>{DIFFICULTIES.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
-                  <label>نوع المكان<select value={placeGroup} onChange={(event) => setPlaceGroup(event.target.value as PlaceGroup)}>{PLACE_GROUPS.map((group) => <option key={group.id} value={group.id}>{group.label}</option>)}</select></label>
-                  <label>النشاط<select value={activity} onChange={(event) => setActivity(event.target.value as HailActivity | 'all')}><option value="all">كل الأنشطة</option>{ACTIVITIES.map((item) => <option key={item} value={item}>{ACTIVITY_LABEL[item]}</option>)}</select></label>
                   <label>المدة<select value={duration} onChange={(event) => setDuration(event.target.value as RangeFilter)}><option value="all">كل المدد</option><option value="low">أقل من ساعة</option><option value="medium">من ساعة إلى 3 ساعات</option><option value="high">أكثر من 3 ساعات</option></select></label>
-                  <label>مقدار الصعود<select value={gain} onChange={(event) => setGain(event.target.value as RangeFilter)}><option value="all">كل الارتفاعات</option><option value="low">خفيف، أقل من 150 م</option><option value="medium">متوسط، 150–400 م</option><option value="high">مرتفع، أكثر من 400 م</option></select></label>
-                  <label>التوفر<select value={availability} onChange={(event) => setAvailability(event.target.value as typeof availability)}><option value="all">الكل</option><option value="photo">توجد صورة موثقة</option><option value="start">نقطة بداية موثقة</option></select></label>
                 </div>
               </details>
+                <button className="hail-map-button" type="button" onClick={() => openMapWith({ kind: 'near-me' })}>الخريطة</button>
+              </div>
+              <div className="hail-place-groups" aria-label="نوع المكان">
+                {PLACE_GROUPS.filter((group) => ['all', 'mountains', 'wadis', 'rocks', 'desert'].includes(group.id)).map((group) => <button key={group.id} type="button" className={placeGroup === group.id ? 'on' : ''} onClick={() => setPlaceGroup(group.id)}>{group.id === 'mountains' ? 'جبال' : group.id === 'wadis' ? 'أودية' : group.id === 'rocks' ? 'صخور وكهوف' : group.id === 'desert' ? 'صحراء' : 'الكل'}</button>)}
+                <details className={`hail-more-groups${['nature', 'heritage', 'facilities'].includes(placeGroup) ? ' on' : ''}`}>
+                  <summary>{placeGroup === 'nature' ? 'منتزهات' : placeGroup === 'heritage' ? 'تراث' : placeGroup === 'facilities' ? 'خدمات' : 'المزيد'} <span aria-hidden="true">▾</span></summary>
+                  <div>{PLACE_GROUPS.filter((group) => ['nature', 'heritage', 'facilities'].includes(group.id)).map((group) => <button key={group.id} type="button" className={placeGroup === group.id ? 'on' : ''} onClick={() => setPlaceGroup(group.id)}>{group.id === 'nature' ? 'منتزهات' : group.id === 'heritage' ? 'تراث' : 'خدمات'}</button>)}</div>
+                </details>
+              </div>
             </section>
             {loadError && <p className="hail-verification-note" role="alert">تعذّر تحميل الملف الكامل؛ تُعرض المسارات الأساسية مؤقتًا.</p>}
+            <p className="hail-results-count" role="status">{visibleTrails.length.toLocaleString('ar-SA')} نتيجة</p>
             <section className="hail-trail-grid" aria-label="قائمة مسارات حائل">
               {groupedTrails.map(({ trail, recordings }) => <article className="hail-trail-card" key={placeKey(trail.name)}>
                 <a className="hail-card-image" href={`#trail/${trail.slug}`}><img src={trail.image} alt={trail.image === MISSING_PLACE_IMAGE ? `صورة توضيحية لـ ${trail.name}` : trail.name} onError={(event) => { if (!event.currentTarget.src.endsWith(MISSING_PLACE_IMAGE)) event.currentTarget.src = MISSING_PLACE_IMAGE; }} />{trail.image === MISSING_PLACE_IMAGE && <span className="illustrative-badge">صورة توضيحية</span>}</a>
