@@ -926,6 +926,8 @@
 }
 .mode-tab.on {
   color: var(--ink);
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 14%);
 }
 .mode-thumb {
   position: absolute;
@@ -9438,6 +9440,15 @@ html:has(.ac) {
 .route-map-filters label { display: grid; gap: 4px; color: var(--ink-2); font-size: 14px; font-weight: 700; }
 .route-map-filters select, .route-map-all { min-height: 42px; border: 1px solid var(--hairline); border-radius: 12px; background: #fff; color: var(--ink); padding: 7px 12px; font: inherit; }
 .route-map-all { cursor: pointer; font-weight: 800; }
+.route-picker-link { min-height: 42px; padding-block: 8px; white-space: nowrap; }
+.category-more { position: relative; flex: 0 0 auto; }
+.category-more summary { display: flex; align-items: center; gap: 5px; min-height: 42px; padding: 7px 12px; border: 1px solid var(--hairline); border-radius: 12px; background: #fff; color: var(--ink); font-weight: 800; cursor: pointer; list-style: none; white-space: nowrap; }
+.category-more summary::-webkit-details-marker { display: none; }
+.category-more.on summary { border-color: var(--accent); color: var(--accent); }
+.category-more-menu { position: absolute; inset-inline-end: 0; top: calc(100% + 8px); z-index: 30; display: grid; min-width: 170px; padding: 8px; border: 1px solid var(--hairline); border-radius: 14px; background: #fff; box-shadow: 0 12px 30px rgba(0,0,0,.14); }
+.category-more-menu button { padding: 9px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+.category-more-menu button:hover, .category-more-menu button.on { background: var(--bg-raised); color: var(--accent); }
+.category-more-menu button:disabled { opacity: .4; cursor: not-allowed; }
 .hail-catalog-heading h1, .hail-trail-detail h1 { margin: 8px 0 12px; font-size: clamp(2rem, 5vw, 3.4rem); }
 .hail-eyebrow { margin: 0; color: var(--muted, #69736d); font-weight: 700; }
 .hail-catalog-actions, .hail-detail-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; justify-content: center; }

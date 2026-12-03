@@ -14,14 +14,13 @@ import { lockPageScroll } from '../lib/dom';
 import type { Route, Venue, VenueType } from '../types';
 import {
   NO_FILTERS,
-  activeFilterCount,
   filterVenues,
   rankingHeight,
   type Bounds,
   type VenueFilters,
 } from '../lib/venues';
 import { useRouteBookmarks } from '../lib/useRouteBookmarks';
-import { NO_ROUTE_FILTERS, ROUTE_CATEGORIES, filterRoutes, routeHasElevation, routeIntersects, type RouteCategory, type RouteFilters } from '../lib/routes';
+import { NO_ROUTE_FILTERS, filterRoutes, routeHasElevation, type RouteFilters } from '../lib/routes';
 import { ACTIVITY_PATHS } from '../lib/activityGlyphs';
 import { routeEstimateS } from '../lib/routeTime';
 import { DURATION_UNIT_S, distanceKind, durationKind, heightKind } from '../lib/rangeScale';
@@ -74,7 +73,7 @@ const CLIMB_CATEGORIES: readonly {
 }[] = [
   { id: 'highlands', types: ['hill'], label: 'جبال ومرتفعات', shortLabel: 'جبال' },
   { id: 'wadis', types: ['wadi'], label: 'أودية وشِعاب', shortLabel: 'أودية' },
-  { id: 'rocks', types: ['rock_formation', 'cave'], label: 'صخور وكهوف', shortLabel: 'صخور' },
+  { id: 'rocks', types: ['rock_formation', 'cave'], label: 'صخور وكهوف', shortLabel: 'صخور وكهوف' },
   { id: 'desert_places', types: ['desert'], label: 'نفود وصحراء', shortLabel: 'صحراء' },
   { id: 'nature', types: ['park', 'viewpoint'], label: 'منتزهات ومواقع طبيعية', shortLabel: 'طبيعة' },
   { id: 'heritage_places', types: ['heritage'], label: 'تراث وآثار', shortLabel: 'تراث' },
@@ -159,7 +158,6 @@ export function CategoryIcon({ id }: { id: string }) {
  * climbs and routes instead of homes.
  */
 function CategoryBarInner({
-  viewport,
   mode,
   onModeChange,
   routes,
@@ -167,43 +165,15 @@ function CategoryBarInner({
   onRouteFiltersChange,
   ...climbProps
 }: CategoryBarProps) {
-  const [routeModalOpen, setRouteModalOpen] = useState(false);
-  const routeOpenerRef = useRef<HTMLButtonElement>(null);
-  const routeFilterCount =
-    (routeFilters.minGainM != null ? 1 : 0) +
-    (routeFilters.maxGainM != null ? 1 : 0) +
-    (routeFilters.minDistanceM != null ? 1 : 0) +
-    (routeFilters.maxDistanceM != null ? 1 : 0) +
-    (routeFilters.minDurationS != null ? 1 : 0) +
-    (routeFilters.maxDurationS != null ? 1 : 0);
-
-  // Routes the list would show for this view: the ones crossing it, or every
-  // route when none do (the list falls back to "everywhere" rather than going
-  // blank, so the chips must agree with it).
-  const routePool = useMemo(() => {
-    const inView = viewport ? routes.filter((route) => routeIntersects(route, viewport)) : routes;
-    return inView.length > 0 ? inView : routes;
-  }, [routes, viewport]);
-  const bookmarks = useRouteBookmarks();
-  // Route category ids: `saved` is the hearted routes ("Saved"), always shown
-  // so it can say how to fill it; `device` is GPX files kept on this device
-  // ("On this device"), shown once there is one, or while picked.
-  const hiddenRouteCategory = (id: RouteCategory) =>
-    id === 'device' &&
-    routeFilters.category !== id &&
-    filterRoutes(routes, { ...NO_ROUTE_FILTERS, category: id }, bookmarks).length === 0;
-  const routeSlots = ROUTE_CATEGORIES.filter((category) => !hiddenRouteCategory(category.id)).length;
-  // The Hail taxonomy has eight stable top-level choices; Saved is appended
-  // only once the visitor has something in it.
-  const climbSlots = 1 + CLIMB_CATEGORIES.length + (climbProps.savedCount > 0 || climbProps.filters.savedOnly ? 1 : 0);
+  const modeOrder: BrowseMode[] = mode === 'climbs' ? ['climbs', 'routes'] : ['routes', 'climbs'];
 
   return (
     <div className="filterbar">
       {/* One slot count for both modes, so the centred row is the same width
           in Climbs and Routes and nothing shifts when you switch. */}
-      <div className="filterbar-row" style={{ '--category-slots': Math.max(routeSlots, climbSlots) } as React.CSSProperties}>
+      <div className="filterbar-row">
         <div className="mode-switch" role="tablist" aria-label="نوع الاستكشاف">
-          {(['climbs', 'routes'] as const).map((value) => (
+          {modeOrder.map((value) => (
             <button
               key={value}
               type="button"
@@ -215,7 +185,6 @@ function CategoryBarInner({
               {value === 'climbs' ? 'الأماكن' : 'المسارات'}
             </button>
           ))}
-          <span className={`mode-thumb ${mode}`} aria-hidden="true" />
         </div>
 
         <span className="filterbar-divider" aria-hidden="true" />
@@ -226,38 +195,18 @@ function CategoryBarInner({
           <>
             <div className="route-map-filters" aria-label="تصنيف المسارات">
               <button type="button" className="route-map-all" onClick={() => onRouteFiltersChange(NO_ROUTE_FILTERS)}>الكل</button>
-              <label>المسافة
+              <label><span className="visually-hidden">المسافة</span>
                 <select value={routeFilters.maxDistanceM == null ? 'all' : routeFilters.maxDistanceM <= 5000 ? 'short' : 'medium'} onChange={(event) => onRouteFiltersChange({ ...routeFilters, minDistanceM: event.target.value === 'medium' ? 5000 : null, maxDistanceM: event.target.value === 'short' ? 5000 : event.target.value === 'medium' ? 12000 : null })}>
-                  <option value="all">كل المسافات</option><option value="short">حتى ٥ كم</option><option value="medium">٥–١٢ كم</option>
+                  <option value="all">المسافة ▾</option><option value="short">حتى ٥ كم</option><option value="medium">٥–١٢ كم</option>
                 </select>
               </label>
-              <label>الصعوبة
+              <label><span className="visually-hidden">الصعوبة</span>
                 <select value={routeFilters.difficulty ?? 'all'} onChange={(event) => onRouteFiltersChange({ ...routeFilters, difficulty: event.target.value as RouteFilters['difficulty'] })}>
-                  <option value="all">كل المستويات</option><option value="easy">سهل</option><option value="moderate">متوسط</option><option value="hard">صعب</option>
+                  <option value="all">الصعوبة ▾</option><option value="easy">سهل</option><option value="moderate">متوسط</option><option value="hard">صعب</option>
                 </select>
               </label>
+              <a className="btn btn-dark route-picker-link" href="#trails">رشّح لي مسارًا</a>
             </div>
-            <button
-              type="button"
-              ref={routeOpenerRef}
-              className={`filter-open${routeFilterCount > 0 ? ' on' : ''}`}
-              aria-haspopup="dialog"
-              onClick={() => setRouteModalOpen(true)}
-            >
-              <SlidersIcon />
-              <span className="filter-open-label">تصفية</span>
-              {routeFilterCount > 0 && <span className="filter-badge">{routeFilterCount}</span>}
-            </button>
-            {routeModalOpen && (
-              <RouteFilterModal
-                routes={routePool}
-                scope={routePool === routes ? 'في كل المناطق' : 'في هذه المنطقة'}
-                filters={routeFilters}
-                onChange={onRouteFiltersChange}
-                onClose={() => setRouteModalOpen(false)}
-                returnFocusTo={routeOpenerRef}
-              />
-            )}
           </>
         )}
       </div>
@@ -304,7 +253,7 @@ function CategoryButton({
 }
 
 
-function RouteFilterModal({
+export function RouteFilterModal({
   routes,
   scope,
   filters,
@@ -462,14 +411,9 @@ function RouteFilterModal({
  */
 function ClimbCategories({ types, visibleVenues, filters, onChange, savedCount }: FilterBarProps) {
   const { t } = useTranslation();
-  const [modalOpen, setModalOpen] = useState(false);
-  const openerRef = useRef<HTMLButtonElement>(null);
-
-  const count = activeFilterCount(filters);
+  void types;
   const active = climbCategoryOf(filters);
-  // A grouped category such as "صخور وكهوف" is one user choice even though
-  // it maps to two stored venue types.
-  const badgeCount = count - Math.max(0, filters.types.length - 1);
+  const moreRef = useRef<HTMLDetailsElement>(null);
   const pick = (category: ClimbCategory) =>
     onChange({
       ...filters,
@@ -492,16 +436,20 @@ function ClimbCategories({ types, visibleVenues, filters, onChange, savedCount }
     return kinds;
   }, [visibleVenues]);
 
-  const categories: { id: ClimbCategory; label: string; shortLabel?: string }[] = [
+  const primaryCategories: { id: ClimbCategory; label: string; shortLabel?: string }[] = [
     { id: 'all', label: t('venue.categories.all'), shortLabel: t('venue.categories.all') },
-    ...CLIMB_CATEGORIES,
+    ...CLIMB_CATEGORIES.filter((category) => ['highlands', 'wadis', 'rocks', 'desert_places'].includes(category.id)),
+  ];
+  const moreCategories: { id: ClimbCategory; label: string; shortLabel?: string }[] = [
+    ...CLIMB_CATEGORIES.filter((category) => ['nature', 'heritage_places', 'services'].includes(category.id)),
     ...(savedCount > 0 || filters.savedOnly ? [{ id: 'liked' as const, label: `المحفوظة (${savedCount})`, shortLabel: 'محفوظة' }] : []),
   ];
+  const activeMore = moreCategories.find((category) => category.id === active);
 
   return (
     <>
       <div className="categories" role="tablist" aria-label={t('venue.categories.climbType')}>
-        {categories.map((category) => (
+        {primaryCategories.map((category) => (
           <CategoryButton
             key={category.id}
             id={category.id}
@@ -515,31 +463,17 @@ function ClimbCategories({ types, visibleVenues, filters, onChange, savedCount }
             onClick={() => pick(category.id)}
           />
         ))}
+        <details className={`category-more${activeMore ? ' on' : ''}`} ref={moreRef}>
+          <summary>{activeMore?.shortLabel ?? 'المزيد'} <span aria-hidden="true">▾</span></summary>
+          <div className="category-more-menu">
+            {moreCategories.map((category) => (
+              <button key={category.id} type="button" className={active === category.id ? 'on' : ''} disabled={active !== category.id && !present.has(category.id)} onClick={() => { pick(category.id); if (moreRef.current) moreRef.current.open = false; }}>
+                {category.shortLabel ?? category.label}
+              </button>
+            ))}
+          </div>
+        </details>
       </div>
-      <button
-        type="button"
-        ref={openerRef}
-        className={`filter-open${count > 0 && active === null ? ' on' : ''}`}
-        aria-haspopup="dialog"
-        aria-expanded={modalOpen}
-        onClick={() => setModalOpen(true)}
-      >
-        <SlidersIcon />
-        <span className="filter-open-label">تصفية</span>
-        {badgeCount > 0 && <span className="filter-badge">{badgeCount}</span>}
-      </button>
-
-      {modalOpen && (
-        <FilterModal
-          types={types}
-          visibleVenues={visibleVenues}
-          filters={filters}
-          onChange={onChange}
-          savedCount={savedCount}
-          onClose={() => setModalOpen(false)}
-          returnFocusTo={openerRef}
-        />
-      )}
     </>
   );
 }
@@ -557,7 +491,7 @@ interface FilterModalProps extends FilterBarProps {
  * the footer count catches up. Closing the dialog any way (X, Escape, the scrim
  * or the footer button) keeps what is chosen; the footer button only closes.
  */
-function FilterModal({
+export function FilterModal({
   visibleVenues,
   filters,
   onChange,
@@ -824,7 +758,7 @@ function Segment({
 }
 
 /** Kept local rather than in icons.tsx: nothing else in the app uses it. */
-function SlidersIcon({ size = 14 }: { size?: number }) {
+export function SlidersIcon({ size = 14 }: { size?: number }) {
   return (
     <svg
       width={size}
