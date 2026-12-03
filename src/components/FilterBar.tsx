@@ -224,25 +224,18 @@ function CategoryBarInner({
           <ClimbCategories {...climbProps} />
         ) : (
           <>
-            <div className="categories" role="tablist" aria-label="نوع المسار">
-              {ROUTE_CATEGORIES.map((category) => {
-                if (hiddenRouteCategory(category.id)) return null;
-                const active = routeFilters.category === category.id;
-                // Saved and on-device routes can be anywhere; the list shows them all.
-                const pool = category.id === 'device' || category.id === 'saved' ? routes : routePool;
-                const count = filterRoutes(pool, { ...NO_ROUTE_FILTERS, category: category.id }, bookmarks).length;
-                return (
-                  <CategoryButton
-                    key={category.id}
-                    id={category.id}
-                    label={category.label}
-                    shortLabel={category.shortLabel}
-                    active={active}
-                    unavailable={!active && count === 0 && category.id !== 'saved'}
-                    onClick={() => onRouteFiltersChange({ ...routeFilters, category: category.id as RouteCategory })}
-                  />
-                );
-              })}
+            <div className="route-map-filters" aria-label="تصنيف المسارات">
+              <button type="button" className="route-map-all" onClick={() => onRouteFiltersChange(NO_ROUTE_FILTERS)}>الكل</button>
+              <label>المسافة
+                <select value={routeFilters.maxDistanceM == null ? 'all' : routeFilters.maxDistanceM <= 5000 ? 'short' : 'medium'} onChange={(event) => onRouteFiltersChange({ ...routeFilters, minDistanceM: event.target.value === 'medium' ? 5000 : null, maxDistanceM: event.target.value === 'short' ? 5000 : event.target.value === 'medium' ? 12000 : null })}>
+                  <option value="all">كل المسافات</option><option value="short">حتى ٥ كم</option><option value="medium">٥–١٢ كم</option>
+                </select>
+              </label>
+              <label>الصعوبة
+                <select value={routeFilters.difficulty ?? 'all'} onChange={(event) => onRouteFiltersChange({ ...routeFilters, difficulty: event.target.value as RouteFilters['difficulty'] })}>
+                  <option value="all">كل المستويات</option><option value="easy">سهل</option><option value="moderate">متوسط</option><option value="hard">صعب</option>
+                </select>
+              </label>
             </div>
             <button
               type="button"

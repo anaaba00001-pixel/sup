@@ -9427,6 +9427,17 @@ html:has(.ac) {
 /* Hail's map-independent trail catalogue. */
 .hail-catalog-main { padding-block: 48px 72px; min-height: 70vh; }
 .hail-catalog-heading { max-width: 760px; margin: 0 auto 32px; text-align: center; }
+.hail-all-trails { margin: 52px 0 24px; text-align: center; }
+.hail-all-trails > h2 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.4rem); }
+.hail-detail-title { margin-top: 28px; text-align: center; }
+.hail-detail-description, .hail-detail-access { margin-block: 28px; }
+.hail-detail-description h2, .hail-detail-access h2 { margin-bottom: 10px; }
+.home-featured-trails { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.home-featured-trails .tile { width: auto; min-width: 0; }
+.route-map-filters { display: flex; align-items: end; gap: 10px; direction: rtl; }
+.route-map-filters label { display: grid; gap: 4px; color: var(--ink-2); font-size: 14px; font-weight: 700; }
+.route-map-filters select, .route-map-all { min-height: 42px; border: 1px solid var(--hairline); border-radius: 12px; background: #fff; color: var(--ink); padding: 7px 12px; font: inherit; }
+.route-map-all { cursor: pointer; font-weight: 800; }
 .hail-catalog-heading h1, .hail-trail-detail h1 { margin: 8px 0 12px; font-size: clamp(2rem, 5vw, 3.4rem); }
 .hail-eyebrow { margin: 0; color: var(--muted, #69736d); font-weight: 700; }
 .hail-catalog-actions, .hail-detail-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; justify-content: center; }
@@ -9472,6 +9483,9 @@ html:has(.ac) {
 .hail-detail-list { display: grid; gap: 10px; margin: 20px 0; }
 .hail-gpx-pending { align-self: center; padding: 10px 14px; color: #68736b; }
 @media (max-width: 760px) {
+  .home-featured-trails { grid-template-columns: 1fr; }
+  .route-map-filters { overflow-x: auto; align-items: end; }
+  .route-map-filters label { flex: 0 0 145px; }
   .hail-trail-grid { grid-template-columns: 1fr; gap: 16px; }
   .hail-catalog-main { padding-block-start: 24px; }
   .hail-trail-card-body { padding: 16px; }

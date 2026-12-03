@@ -22,6 +22,7 @@ export const ROUTE_CATEGORIES: { id: RouteCategory; label: string; shortLabel: s
 
 export interface RouteFilters {
   category: RouteCategory;
+  difficulty?: 'all' | 'easy' | 'moderate' | 'hard';
   minGainM: number | null;
   maxGainM: number | null;
   minDistanceM: number | null;
@@ -33,6 +34,7 @@ export interface RouteFilters {
 
 export const NO_ROUTE_FILTERS: RouteFilters = {
   category: 'all',
+  difficulty: 'all',
   minGainM: null,
   maxGainM: null,
   minDistanceM: null,
@@ -48,6 +50,10 @@ export function routeHasElevation(route: Route): boolean {
 /** `bookmarks` are the hearted route slugs ("Saved"); "On this device" is GPX files saved locally. */
 export function filterRoutes(routes: Route[], filters: RouteFilters, bookmarks: ReadonlySet<string> = new Set()): Route[] {
   return routes.filter((route) => {
+    const difficulty = routeDifficulty(route).toLowerCase();
+    if (filters.difficulty && filters.difficulty !== 'all') {
+      if (filters.difficulty === 'hard' ? difficulty !== 'hard' && difficulty !== 'brutal' : difficulty !== filters.difficulty) return false;
+    }
     // A gain cap is a question about EG: a route whose elevation is unknown
     // cannot answer it, whatever its stored number says.
     if ((filters.minGainM != null || filters.maxGainM != null) && !routeHasElevation(route)) return false;

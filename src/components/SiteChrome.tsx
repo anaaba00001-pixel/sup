@@ -35,8 +35,8 @@ export function SiteHeader({ center, sticky = false }: { center?: ReactNode; sti
           <Wordmark />
           <nav className="primary-nav" aria-label="التنقل الرئيسي">
             <a href="#">الرئيسية</a>
-            <a href="#map">الأماكن</a>
             <a href="#trails">المسارات</a>
+            <a href="#map">الخريطة</a>
           </nav>
         </div>
         <div className="site-header-center">{center}</div>
@@ -83,6 +83,8 @@ export function SiteFooter({ openSourcePill = false }: { openSourcePill?: boolea
           </div>
           <div>
             <h3>{t('navigation.project')}</h3>
+            <a href="#about">عن المشروع</a>
+            <a href="#sources">المصادر</a>
             <a href="#community">{t('navigation.community')}</a>
             <a href="#data">{t('navigation.data')}</a>
           </div>

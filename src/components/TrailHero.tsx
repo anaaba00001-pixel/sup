@@ -112,19 +112,19 @@ export function TrailHero() {
       <HeroMap mapRef={mapRef} />
       <div className="home-shell">
         <h1 className="trail-hero-title">
-          ليكن <span>الدرب</span> رفيقك
+          اكتشف <span>مسارات حائل</span>
         </h1>
         <p className="trail-hero-lead">
           اكتشف تلال ومسارات مدينة حائل، وتعرّف على المسافة والصعوبة ومقدار الصعود عند توفرها.
         </p>
         <div className="trail-hero-actions">
-          <a className="btn btn-dark" href="#map">
+          <a className="btn btn-dark" href="#trails">
             <SearchIcon size={16} />
-            استكشف الأماكن
+            اعثر على مسارك
           </a>
-          <a className="btn btn-light" href="#trails">
+          <a className="btn btn-light" href="#map">
             <MapIcon size={16} />
-            تصفّح المسارات
+            استكشف الخريطة
           </a>
         </div>
 

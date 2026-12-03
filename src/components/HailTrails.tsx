@@ -119,21 +119,26 @@ export function HailTrails() {
         {selected ? (
           <article className="hail-trail-detail">
             <a className="hail-back" href="#trails">العودة إلى جميع المسارات</a>
+            <div className="hail-detail-title">
+              <p className="hail-eyebrow">{selected.area}</p>
+              <h1>{selected.name}</h1>
+            </div>
             <div className="hail-detail-image"><img src={selected.image} alt={selected.image === MISSING_PLACE_IMAGE ? `صورة توضيحية لـ ${selected.name}` : selected.name} onError={(event) => { if (!event.currentTarget.src.endsWith(MISSING_PLACE_IMAGE)) event.currentTarget.src = MISSING_PLACE_IMAGE; }} />{selected.image === MISSING_PLACE_IMAGE && <span className="illustrative-badge">صورة توضيحية</span>}</div>
             <div className="hail-detail-body">
-              <p className="hail-eyebrow">{selected.area}</p><h1>{selected.name}</h1>
-              {selected.description && <p>{selected.description}</p>}
               <TrailFacts distanceKm={selected.distanceKm} difficulty={selected.difficulty} elevationGainM={selected.elevationGainM} />
+              {selected.description && <section className="hail-detail-description"><h2>وصف المسار</h2><p>{selected.description}</p></section>}
+              <section className="hail-detail-access" aria-labelledby="trail-access-title">
+                <h2 id="trail-access-title">المصدر وطريقة الوصول</h2>
               <dl className="hail-detail-list">
                 <div><dt>نقطة البداية</dt><dd>{selected.startPoint}</dd></div>
-                <div><dt>مقدار الصعود</dt><dd>{selected.elevationGainM == null ? 'قيد التحقق من ملف المسار' : `${selected.elevationGainM.toLocaleString('ar-SA')} م`}</dd></div>
                 {selected.durationMinutes != null && <div><dt>المدة</dt><dd>{selected.durationMinutes.toLocaleString('ar-SA')} دقيقة</dd></div>}
               </dl>
-              {selectedRecordings.length > 1 && <section className="hail-recordings"><h2>تسجيلات هذا المكان</h2><p>لكل تسجيل مسافة ونقطة بداية بحسب مصدره.</p>{selectedRecordings.map((recording) => <article key={recording.slug}><strong>{recording.distanceKm > 0 ? `${recording.distanceKm.toLocaleString('ar-SA')} كم` : 'مسافة غير موثقة'}</strong><span>{sourceLabel(recording.sourceUrl)} · البداية: {recording.startPoint} · {recording.trailType ? TRAIL_TYPE_LABEL[recording.trailType] : 'نوع المسار قيد التحقق'}</span><a href={`#trail/${recording.slug}`}>عرض التسجيل</a></article>)}</section>}
               <div className="hail-detail-actions">
-                <a className="btn btn-light" href={selected.sourceUrl} target="_blank" rel="noreferrer">عرض المصدر الرسمي</a>
+                <a className="btn btn-light" href={selected.sourceUrl} target="_blank" rel="noreferrer">مصدر المعلومات</a>
                 {selected.latitude != null && selected.longitude != null && <a className="btn btn-dark" href={`https://www.google.com/maps/dir/?api=1&destination=${selected.latitude},${selected.longitude}`} target="_blank" rel="noreferrer">الاتجاهات إلى نقطة البداية</a>}
               </div>
+              </section>
+              {selectedRecordings.length > 1 && <section className="hail-recordings"><h2>تسجيلات هذا المكان</h2><p>لكل تسجيل مسافة ونقطة بداية بحسب مصدره.</p>{selectedRecordings.map((recording) => <article key={recording.slug}><strong>{recording.distanceKm > 0 ? `${recording.distanceKm.toLocaleString('ar-SA')} كم` : 'مسافة غير موثقة'}</strong><span>{sourceLabel(recording.sourceUrl)} · البداية: {recording.startPoint} · {recording.trailType ? TRAIL_TYPE_LABEL[recording.trailType] : 'نوع المسار قيد التحقق'}</span><a href={`#trail/${recording.slug}`}>عرض التسجيل</a></article>)}</section>}
             </div>
           </article>
         ) : (
@@ -142,25 +147,24 @@ export function HailTrails() {
               <p className="hail-eyebrow">دليل محلي يعمل من دون إذن الموقع</p><h1>مسارات الهايكنق في حائل</h1>
               <p>{trails.length.toLocaleString('ar-SA')} مسارًا مراجعًا يمكنك تصفحها محليًا، ثم افتح الخريطة فقط عندما تحتاجها.</p>
               <div className="hail-catalog-actions"><a className="btn btn-light" href="#map">خريطة الأماكن</a><button className="btn btn-light" type="button" onClick={() => openMapWith({ kind: 'near-me' })}>بالقرب مني</button></div>
+            </header>
+            <TrailPicker trails={trails} />
+            <section className="hail-all-trails" aria-labelledby="all-trails-title">
+              <h2 id="all-trails-title">جميع المسارات</h2>
               <label className="hail-trail-search"><span>ابحث في المسارات</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="مثال: عقدة أو توارن" /></label>
-              <div className="hail-quick-filters" aria-label="فلاتر المسارات الأساسية">
-                <label>المسافة<select value={distance} onChange={(event) => setDistance(event.target.value as DistanceFilter)}><option value="all">كل المسافات</option><option value="short">أقل من 3 كم</option><option value="medium">من 3 إلى 7 كم</option><option value="long">أكثر من 7 كم</option></select></label>
-                <label>الصعوبة<select value={difficulty} onChange={(event) => setDifficulty(event.target.value as HailDifficulty | 'all')}><option value="all">كل المستويات</option>{DIFFICULTIES.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
-              </div>
-              <div className="hail-place-groups" aria-label="تصنيف المكان">
-                {PLACE_GROUPS.map((group) => <button key={group.id} type="button" className={placeGroup === group.id ? 'on' : ''} onClick={() => setPlaceGroup(group.id)}>{group.label}</button>)}
-              </div>
               <details className="hail-filters">
-                <summary>التصفية</summary>
+                <summary>تصفية</summary>
                 <div className="hail-filter-grid">
+                  <label>المسافة<select value={distance} onChange={(event) => setDistance(event.target.value as DistanceFilter)}><option value="all">كل المسافات</option><option value="short">أقل من 3 كم</option><option value="medium">من 3 إلى 7 كم</option><option value="long">أكثر من 7 كم</option></select></label>
+                  <label>الصعوبة<select value={difficulty} onChange={(event) => setDifficulty(event.target.value as HailDifficulty | 'all')}><option value="all">كل المستويات</option>{DIFFICULTIES.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+                  <label>نوع المكان<select value={placeGroup} onChange={(event) => setPlaceGroup(event.target.value as PlaceGroup)}>{PLACE_GROUPS.map((group) => <option key={group.id} value={group.id}>{group.label}</option>)}</select></label>
                   <label>النشاط<select value={activity} onChange={(event) => setActivity(event.target.value as HailActivity | 'all')}><option value="all">كل الأنشطة</option>{ACTIVITIES.map((item) => <option key={item} value={item}>{ACTIVITY_LABEL[item]}</option>)}</select></label>
                   <label>المدة<select value={duration} onChange={(event) => setDuration(event.target.value as RangeFilter)}><option value="all">كل المدد</option><option value="low">أقل من ساعة</option><option value="medium">من ساعة إلى 3 ساعات</option><option value="high">أكثر من 3 ساعات</option></select></label>
                   <label>مقدار الصعود<select value={gain} onChange={(event) => setGain(event.target.value as RangeFilter)}><option value="all">كل الارتفاعات</option><option value="low">خفيف، أقل من 150 م</option><option value="medium">متوسط، 150–400 م</option><option value="high">مرتفع، أكثر من 400 م</option></select></label>
                   <label>التوفر<select value={availability} onChange={(event) => setAvailability(event.target.value as typeof availability)}><option value="all">الكل</option><option value="photo">توجد صورة موثقة</option><option value="start">نقطة بداية موثقة</option></select></label>
                 </div>
               </details>
-            </header>
-            <TrailPicker trails={trails} />
+            </section>
             {loadError && <p className="hail-verification-note" role="alert">تعذّر تحميل الملف الكامل؛ تُعرض المسارات الأساسية مؤقتًا.</p>}
             <section className="hail-trail-grid" aria-label="قائمة مسارات حائل">
               {groupedTrails.map(({ trail, recordings }) => <article className="hail-trail-card" key={placeKey(trail.name)}>

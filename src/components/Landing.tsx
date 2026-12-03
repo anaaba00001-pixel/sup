@@ -65,11 +65,6 @@ export function Landing() {
     () => (dataset ? mixByDifficulty(dataset.routes) : null),
     [dataset],
   );
-  const suggestions = useMemo(
-    () => dataset ? showcase(dataset.venues, 4) : [],
-    [dataset],
-  );
-
   // Local rows first (Singapore, Malaysia, then the rest), topped up with
   // "Highest peaks in …" rows to COUNTRY_ROWS in all.
   const worldShown: CountrySummary[] = [];
@@ -89,16 +84,11 @@ export function Landing() {
       <main className="home-shell home-main">
         <section className="home-suggestions" aria-labelledby="home-suggestions-title">
           <div className="home-suggestions-head">
-            <div><p>ابدأ من هنا</p><h2 id="home-suggestions-title">اقتراحات بسيطة في حائل</h2></div>
+            <div><p>ابدأ من هنا</p><h2 id="home-suggestions-title">مسارات مختارة</h2></div>
             <a href="#trails">عرض جميع المسارات</a>
           </div>
-          <div className="home-suggestion-grid">
-            {suggestions.length > 0 ? suggestions.map((venue) => (
-              <a key={venue.slug} className="home-suggestion-card" href={`#venue/${venue.slug}`}>
-                <VenueThumb venue={venue} />
-                <span><strong>{venue.name}</strong><small>{venueKindLabel(venue)}{venue.town ? ` · ${townName(venue.town)}` : ''}</small></span>
-              </a>
-            )) : Array.from({ length: 4 }, (_, index) => <span key={index} className="home-suggestion-card suggestion-loading" aria-hidden="true" />)}
+          <div className="home-featured-trails">
+            {routes ? routes.slice(0, 3).map((route, index) => <RouteTile key={route.slug} route={route} index={index} />) : Array.from({ length: 3 }, (_, index) => <span key={index} className="home-suggestion-card suggestion-loading" aria-hidden="true" />)}
           </div>
         </section>
         {loadError && (
