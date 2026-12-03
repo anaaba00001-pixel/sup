@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react';
 import { requestAddPlace } from '../lib/contribute';
-import { AccountMenu } from './AccountMenu';
 import { CoverageModal, useCoverage } from './Coverage';
 import { OpenSourceInline } from './OpenSourceNotice';
 import { useTranslation } from 'react-i18next';
@@ -26,8 +25,6 @@ export function Wordmark({ size = 28, href = '#' }: { size?: number; href?: stri
  * fixed size, so a sticky header never resizes on scroll.
  */
 export function SiteHeader({ center, sticky = false }: { center?: ReactNode; sticky?: boolean }) {
-  const { t, i18n } = useTranslation();
-  const nextLanguage = i18n.resolvedLanguage?.startsWith('en') ? 'ar' : 'en';
   return (
     <header className={`site-header${sticky ? ' sticky' : ''}`}>
       <div className="site-header-row">
@@ -40,17 +37,7 @@ export function SiteHeader({ center, sticky = false }: { center?: ReactNode; sti
           </nav>
         </div>
         <div className="site-header-center">{center}</div>
-        <div className="site-header-right">
-          <button
-            type="button"
-            className="site-header-cta language-toggle"
-            lang={nextLanguage}
-            onClick={() => void i18n.changeLanguage(nextLanguage)}
-          >
-            {t('app.switchLanguage')}
-          </button>
-          <AccountMenu />
-        </div>
+        <div className="site-header-right" aria-hidden="true" />
       </div>
     </header>
   );
