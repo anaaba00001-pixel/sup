@@ -122,8 +122,8 @@
     "overThousand": "More than 1,000 places",
     "nearest": "No mapped places here yet — these are the closest",
     "nearestDistance": "The closest place is about {{distance}} km away.",
-    "noMatches": "No matching results",
-    "noMatchesHelp": "Expand the map, clear the filters, or search for a place in Hail.",
+    "noMatches": "We haven't added places in this category yet",
+    "noMatchesHelp": "Places appear after their name, location, and category are verified. Try another category for now.",
     "showOnMap": "Show on map"
   },
   "addPlace": {

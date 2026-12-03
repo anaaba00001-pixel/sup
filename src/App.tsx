@@ -974,6 +974,10 @@ function MapApp() {
               const bounds = boundsOf(allVenues.filter((venue) => favorites.has(venue.slug)));
               if (bounds) setFocusBounds({ bounds, nonce: Date.now() });
             }
+            if (next.types.length > 0 && next.types.join('|') !== filters.types.join('|')) {
+              const bounds = boundsOf(filterVenues(allVenues, next, favorites));
+              if (bounds) setFocusBounds({ bounds, nonce: Date.now() });
+            }
             setFilters(next);
           }}
           mode={mode}

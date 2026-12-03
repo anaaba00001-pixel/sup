@@ -167,7 +167,7 @@ export function HailTrails() {
               </article>)}
             </section>
             {visibleCount < visibleTrails.length && <div className="hail-load-more"><button className="btn btn-light" type="button" onClick={() => setVisibleCount((count) => count + TRAILS_PAGE_SIZE)}>تحميل المزيد</button></div>}
-            {visibleTrails.length === 0 && <p className="hail-verification-note">لا توجد مسارات مطابقة لعبارة البحث.</p>}
+            {visibleTrails.length === 0 && <p className="hail-verification-note">ما أضفنا أماكن لهذه الفئة بعد.</p>}
             <p className="hail-verification-note">تجدين مصدر كل مسار في صفحته. تظهر الصعوبة ونقطة البداية عند توفر بيانات موثقة.</p>
           </>
         )}

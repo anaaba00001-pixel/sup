@@ -17,12 +17,12 @@ function classifyPlace(venue) {
 
   if (/مربط|فروسية|خيول|إسطبل|مزرعة|منتجع|كافيه|مركز ترفيهي/.test(text)) return 'facility';
   if (/محمية/.test(name)) return 'park';
-  if (/وادي|شعيب|شِعب|عين\s|سيل|شلال/.test(name)) return 'wadi';
+  if (/وادي|شعيب|شِعب|سيل|شلال/.test(name)) return 'wadi';
   if (/كهف|غار/.test(name)) return 'cave';
   if (/نفود|كثبان|صحراء|رمال/.test(name)) return 'desert';
   if (/صخرة|قوس|جرف|فوهة/.test(name) || /تسلق صخور|تكوين صخري/.test(source)) return 'rock_formation';
   if (/جبل|جبال|قمة|حيد جبلي/.test(text)) return 'hill';
-  if (/محمية|منتزه|متنزه|حديقة|حير/.test(name) || /محمية|متنزه|حديقة|الحفاظ على الطبيعة/.test(source)) return 'park';
+  if (/محمية|منتزه|متنزه|حديقة|حير|عين\s/.test(name) || /محمية|متنزه|حديقة|الحفاظ على الطبيعة/.test(source)) return 'park';
   if (/نقوش|آثار|أثري|تراث|قرية تاريخية|قصر|قلعة/.test(text)) return 'heritage';
   if (/مطلة|إطلالة|مطل/.test(text)) return 'viewpoint';
   return 'facility';
